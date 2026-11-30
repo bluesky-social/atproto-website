@@ -1,5 +1,11 @@
 ```ts
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import {
+  asAtUriString,
+  currentDatetimeString,
+  isDidString,
+  toDatetimeString,
+} from '@atproto/lex'
 import { HOST_DID, addMember, calendarUri, createCalendar, event, openCalendar, rsvp } from './calendar.js'
 import { events, startIndexer } from './indexer.js'
 import { calendarPage, loginPage, notMemberPage } from './pages.js'
@@ -45,21 +51,26 @@ async function route(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'POST') {
     const form = new URLSearchParams(await readBody(req))
     if (url.pathname === '/event') {
-      await calendar.create(event, {
-        name: form.get('name')!,
-        startsAt: new Date(form.get('startsAt')!).toISOString(),
-        createdAt: new Date().toISOString(),
-      })
+      await calendar.create(
+        event.$build({
+          name: form.get('name')!,
+          startsAt: toDatetimeString(form.get('startsAt')!),
+          createdAt: currentDatetimeString(),
+        }),
+      )
     }
     if (url.pathname === '/rsvp') {
-      const uri = form.get('uri')!
-      await calendar.create(rsvp, {
-        subject: { uri, cid: events.get(uri)!.cid },
-        status: 'community.lexicon.calendar.rsvp#going',
-      })
+      const uri = asAtUriString(form.get('uri')!)
+      await calendar.create(
+        rsvp.$build({
+          subject: { uri, cid: events.get(uri)!.cid },
+          status: 'community.lexicon.calendar.rsvp#going',
+        }),
+      )
     }
-    if (url.pathname === '/member' && session.did === HOST_DID) {
-      await addMember(session, form.get('did')!)
+    const memberDid = form.get('did')
+    if (url.pathname === '/member' && session.did === HOST_DID && isDidString(memberDid)) {
+      await addMember(session, memberDid)
     }
     return redirect(res, '/')
   }
