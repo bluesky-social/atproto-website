@@ -59,13 +59,14 @@ Goで書かれていますが、ビルドして実行し、アプリから通信
 - `--listen`は、アプリだけがアクセスすべきプライベートなアドレスです。同期しているすべてのスペースのレコードを提供します。
 - `--notification-listen`はスペースホストからの通知を受け取るためのもので、`--public-origin`で設定した公開HTTPSアドレスから到達可能である必要があります。
 
-デプロイや設定の詳細は[`jetstream-spaces`のREADME](https://github.com/bluesky-social/jetstream-spaces)を参照してください。
+[共有スペースアプリを作るチュートリアル](/guides/shared-space-tutorial)では`jetstream-spaces`を使った例を紹介しています。デプロイや設定の詳細は[README](https://github.com/bluesky-social/jetstream-spaces)を参照してください。
 
 `jetstream-spaces`は、閲覧者のアクセス制御をアプリのロジックに委ねています。ストリームには、フォローしているすべてのスペースが含まれます。
 また、Blobについては参照のみを同期します。Blobは、閲覧者自身のアクセス権を使って別途取得する必要があります。
 
 ## 関連・参考資料
 
+- [共有スペースアプリを作る](/guides/shared-space-tutorial)
 - [GitHub上の`jetstream-spaces`](https://github.com/bluesky-social/jetstream-spaces)
 - [Spaces](/guides/spaces)
 - [データのストリーミング](/guides/streaming-data)
