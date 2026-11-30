@@ -7,7 +7,7 @@ export function SpacesAccessDiagram() {
       <svg
         viewBox="0 0 800 620"
         role="img"
-        aria-label="Alice is the space authority, and decides who is in the space. Alice, Bob, and Carol are members, and their posts are in the space. Dave is not a member and has no access. Your app reads the whole space, and assigns roles itself: Alice is an admin who can remove posts, Bob is a member who can post and reply, and Carol is a reader who can only read."
+        aria-label="Alice is the space authority, and decides who is in the space. Alice, Bob, and Carol are members, and their posts are in the space. Jerry is not a member and has no access. Your app reads the whole space, and assigns roles itself: Alice is an admin who can remove posts, Bob is a member who can post and reply, and Carol is a reader who can only read."
         fontFamily="Excalifont, sans-serif"
         className="h-auto w-full [--alice:#1971c2] [--bob:#9c36b5] [--carol:#2f9e44] [--muted:#868e96] [--ink:#1e1e1e] [--bg:#ffffff] dark:[--alice:#74c0fc] dark:[--bob:#e599f7] dark:[--carol:#8ce99a] dark:[--muted:#71717a] dark:[--ink:#d4d4d8] dark:[--bg:#18181b]"
       >
@@ -29,7 +29,7 @@ export function SpacesAccessDiagram() {
       <text x="400" y="204" fill="var(--bob)" fontSize={20} textAnchor="middle">post</text>
       <path d="M509.72 172.67 C531.13 170.64, 548.97 172.6, 610.86 171.53 M510.16 172.38 C549.17 171.44, 589.21 172.31, 610.78 172.78 M611.83 172.26 C611.81 188.95, 610.04 208.98, 610.51 222.18 M610.68 172.81 C610.59 183.04, 609.81 193.8, 609.66 221.17 M611.48 220.08 C577.17 221.17, 542.64 224.27, 510.53 222.37 M609.51 222.71 C570.89 221.4, 532.52 220.96, 510.45 222.38 M511.51 223.47 C509.08 201.18, 509.49 185.49, 511.33 173.15 M509.96 222.98 C509.25 208.42, 509.8 194.51, 509.97 172.89" fill="none" stroke="var(--carol)" strokeWidth={1.6} strokeLinecap="round" />
       <text x="560" y="204" fill="var(--carol)" fontSize={20} textAnchor="middle">post</text>
-      <text x="740" y="158" fill="var(--muted)" fontSize={24} textAnchor="middle">dave</text>
+      <text x="740" y="158" fill="var(--muted)" fontSize={24} textAnchor="middle">jerry</text>
       <path d="M738.4 173.67 C742.36 172.99, 747.09 175.42, 750.43 178.27 C753.76 181.12, 757.22 186.12, 758.39 190.76 C759.56 195.39, 759.13 201.87, 757.42 206.07 C755.71 210.28, 752.03 214.04, 748.13 216 C744.23 217.97, 738.2 219.16, 734.03 217.88 C729.87 216.59, 725.36 212.15, 723.13 208.31 C720.9 204.47, 720.13 199.68, 720.65 194.83 C721.17 189.99, 723.03 182.78, 726.23 179.23 C729.44 175.67, 737.48 174.57, 739.89 173.5 C742.3 172.44, 740.8 172.37, 740.7 172.84 M739.75 171.87 C743.64 171.26, 749.27 173.35, 752.42 176.73 C755.58 180.1, 757.93 187.27, 758.69 192.12 C759.45 196.97, 759.13 201.51, 756.99 205.83 C754.85 210.14, 749.62 216.13, 745.87 217.99 C742.11 219.85, 738.07 218.62, 734.47 216.99 C730.88 215.37, 726.68 212.28, 724.3 208.24 C721.92 204.21, 719.75 197.55, 720.18 192.81 C720.6 188.06, 723.82 183, 726.87 179.78 C729.93 176.56, 736.15 174.38, 738.5 173.51 C740.86 172.64, 740.68 174.21, 741.01 174.58" fill="none" stroke="var(--muted)" strokeWidth={2.2} strokeLinecap="round" />
       <circle cx="733" cy="192" r="2.6" fill="var(--muted)" />
       <circle cx="747" cy="192" r="2.6" fill="var(--muted)" />
