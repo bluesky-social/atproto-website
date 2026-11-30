@@ -250,7 +250,6 @@ export const navigation: Array<NavGroup> = [
           },
           { title: 'Adding Labels', href: '/guides/labels-tutorial' },
           { title: 'Build a Private App', href: '/guides/private-app-tutorial' },
-          { title: 'Build a Shared Space App', href: '/guides/shared-space-tutorial' },
         ],
       },
       {
