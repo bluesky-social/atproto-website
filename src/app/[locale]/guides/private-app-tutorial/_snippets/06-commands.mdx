@@ -1,0 +1,34 @@
+```ts
+import { currentDatetimeString, toDatetimeString } from '@atproto/lex'
+import { login, openCalendar, event } from './calendar.js'
+
+async function main() {
+  const client = await login()
+  const calendar = await openCalendar(client)
+  const [command, ...args] = process.argv.slice(2)
+
+  switch (command) {
+    case 'add': {
+      const [startsAt, ...name] = args
+      await calendar.create(
+        event.$build({
+          name: name.join(' '),
+          startsAt: toDatetimeString(startsAt),
+          createdAt: currentDatetimeString(),
+        }),
+      )
+      break
+    }
+    case 'rm':
+      await calendar.delete(event.$type, { rkey: args[0] })
+      break
+  }
+
+  const { records } = await calendar.list(event.$type)
+  for (const { rkey, valid, value } of records) {
+    if (valid) console.log(`${value.startsAt}  ${value.name}  (${rkey})`)
+  }
+}
+
+main()
+```
