@@ -1,0 +1,10 @@
+```ts
+import { currentDatetimeString } from '@atproto/lex'
+
+const { uri, cid } = await space.create(
+  com.example.bookmark.$build({
+    url: 'https://atproto.com',
+    createdAt: currentDatetimeString(),
+  }),
+)
+```
