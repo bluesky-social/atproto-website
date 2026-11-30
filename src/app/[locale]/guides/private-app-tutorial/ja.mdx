@@ -71,7 +71,7 @@ brew install node
 
 次に、`src/index.ts`に別のファイルを作成します。ここでは、`src/calendar.ts`のヘルパーメソッドを使ってスペース内のレコードを実際に読み書きし、カレンダーを操作します。
 
-このデモアプリでは、レコードを作成、削除、一覧表示するCLIメソッドを追加します。これらは[公開データの書き込み](/guides/writing-data)と同じように動作します。[community.lexicon.calendar.event](https://lexicon.garden/lexicon/did:plc:mtr7qrqtcyseedx3jyr5o7db/community.lexicon.calendar.event) Lexiconでは`name`、`startsAt`、`createdAt`が必須なので、これらをコマンドライン入力として扱います。
+このデモアプリでは、レコードを作成、削除、一覧表示するCLIメソッドを追加します。これらは[公開データの書き込み](/guides/writing-data)と同じように動作しますが、レコードは`event.$build()`で作成し、`delete`と`list`にはコレクションのNSID（`event.$type`）を渡します。[community.lexicon.calendar.event](https://lexicon.garden/lexicon/did:plc:mtr7qrqtcyseedx3jyr5o7db/community.lexicon.calendar.event) Lexiconでは`name`、`startsAt`、`createdAt`が必須なので、これらをコマンドライン入力として扱います。
 
 <S06 />
 

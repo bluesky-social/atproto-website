@@ -71,7 +71,7 @@ Next, add an `openCalendar()` function:
 
 Next, create another file at `src/index.ts`. Here, you'll use the helper methods from `src/calendar.ts` to actually read and write records in your space, to interact with your calendar.
 
-For this demo app, you'll add some CLI methods to create, delete, and list records. These work similarly to [writing public data](/guides/writing-data) — the [community.lexicon.calendar.event](https://lexicon.garden/lexicon/did:plc:mtr7qrqtcyseedx3jyr5o7db/community.lexicon.calendar.event) Lexicon needs `name`, `startsAt`, and `createdAt`, so you'll handle those as command line input:
+For this demo app, you'll add some CLI methods to create, delete, and list records. These work similarly to [writing public data](/guides/writing-data), except that you build the record with `event.$build()`, and pass the collection's NSID (`event.$type`) to `delete` and `list`. The [community.lexicon.calendar.event](https://lexicon.garden/lexicon/did:plc:mtr7qrqtcyseedx3jyr5o7db/community.lexicon.calendar.event) Lexicon needs `name`, `startsAt`, and `createdAt`, so you'll handle those as command line input:
 
 <S06 />
 

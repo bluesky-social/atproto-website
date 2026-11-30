@@ -47,7 +47,7 @@ This performs credential management as needed in the background. A [space creden
 
 ## Writing records
 
-`create`, `put`, and `delete` operations on space records work just like they do on [public records](/guides/writing-data). Writes always go to the user's own repository, in the space.
+`create`, `put`, and `delete` operations on space records work much like they do on [public records](/guides/writing-data). `create` and `put` take a record built with `$build()`, and `delete` takes the collection's NSID (`$type`). Writes always go to the user's own repository, in the space.
 
 <CreateRecord />
 
@@ -57,7 +57,7 @@ This performs credential management as needed in the background. A [space creden
 
 ## Reading records
 
-As with public records, you can `list` records matching a given Lexicon in a space:
+As with public records, you can `list` records matching a given Lexicon in a space, by its NSID:
 
 <ListRecords />
 

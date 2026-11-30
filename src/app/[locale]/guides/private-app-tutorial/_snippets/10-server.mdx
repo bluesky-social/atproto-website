@@ -6,7 +6,7 @@ const client = await login()
 const calendar = await openCalendar(client)
 
 createServer(async (req, res) => {
-  const { records } = await calendar.list(event)
+  const { records } = await calendar.list(event.$type)
   const items = records
     .filter((r) => r.valid)
     .map((r) => r.value)

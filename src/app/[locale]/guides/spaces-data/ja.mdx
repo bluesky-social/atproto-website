@@ -47,7 +47,7 @@ export const header = {
 
 ## レコードの書き込み
 
-スペースのレコードに対する`create`、`put`、`delete`操作は、[公開レコード](/guides/writing-data)の場合とまったく同じように動作します。書き込みは常に、スペース内にあるユーザー自身のリポジトリに対して行われます。
+スペースのレコードに対する`create`、`put`、`delete`操作は、[公開レコード](/guides/writing-data)の場合とほぼ同じように動作します。`create`と`put`は`$build()`で作成したレコードを受け取り、`delete`はコレクションのNSID（`$type`）を受け取ります。書き込みは常に、スペース内にあるユーザー自身のリポジトリに対して行われます。
 
 <CreateRecord />
 
@@ -57,7 +57,7 @@ export const header = {
 
 ## レコードの読み取り
 
-公開レコードと同様に、スペース内で特定のLexiconに一致するレコードを`list`できます。
+公開レコードと同様に、スペース内で特定のLexiconに一致するレコードを、そのNSIDを指定して`list`できます。
 
 <ListRecords />
 

@@ -4,7 +4,7 @@ import { SpaceClient } from '@atproto/lex-space'
 // by authority (the key can be left out for space types with a literal key)
 const space = SpaceClient.openSpace(
   com.example.bookmarks.main,
-  { authority: client.did },
+  { authority: client.assertDid },
   { agent: client.agent },
 )
 
