@@ -428,6 +428,7 @@ export const navigation: Array<NavGroup> = [
         href: '/specs/event-stream',
       },
       { title: 'Sync', icon: 'document-text', href: '/specs/sync' },
+      { title: 'Spaces', icon: 'document-text', href: '/specs/space' },
       { title: 'DID', icon: 'document-text', href: '/specs/did' },
       { title: 'Handle', icon: 'document-text', href: '/specs/handle' },
       { title: 'Namespaced ID (NSID)', icon: 'document-text', href: '/specs/nsid' },
