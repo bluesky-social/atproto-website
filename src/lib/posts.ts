@@ -11,7 +11,7 @@ export const posts: BlogPost[] = [
   {
     slug: 'the-spaces-public-beta-is-now-live',
     title: 'The Spaces Public Beta is Now Live',
-    description: 'The biggest expansion of the AT Protocol since inception is now ready for a new generation apps.',
+    description: 'The biggest expansion of the AT Protocol since inception is now ready for a new generation of apps.',
     date: 'December 1, 2026',
     author: 'Jim Ray',
     tags: ['news', 'spaces'],
