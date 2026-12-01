@@ -1,15 +1,16 @@
 import { Page } from '@/components/Page'
-import { mdxRouteMetadata } from '@/lib/localizedMdx'
-import * as content from './en.mdx'
+import { mdxRouteMetadata, resolveLocaleMdx } from '@/lib/localizedMdx'
+import * as en from './en.mdx'
 
-// Metadata comes from the MDX header (see mdx.d.ts). en.mdx is imported
-// statically — not translated, and the module edge is what makes content
-// edits hot-reload.
+// Metadata is read from the requested locale's own header, so a translated page
+// gets a translated <title>. English is imported statically so it can be the
+// fallback and so content edits hot-reload; other locales resolve per request.
+const load = (locale: string) => import(`./${locale}.mdx`)
 
-export function generateMetadata() {
-  return mdxRouteMetadata(content)
+export async function generateMetadata({ params }: any) {
+  return mdxRouteMetadata(await resolveLocaleMdx(params, en, load))
 }
 
-export default function BlogPost() {
-  return <Page {...content} />
+export default async function BlogPost({ params }: any) {
+  return <Page {...(await resolveLocaleMdx(params, en, load))} />
 }
