@@ -9,6 +9,14 @@ export interface BlogPost {
 
 export const posts: BlogPost[] = [
   {
+    slug: 'the-spaces-public-beta-is-now-live',
+    title: 'The Spaces Public Beta is Now Live',
+    description: 'The biggest expansion of the AT Protocol since inception is now ready for a new generation apps.',
+    date: 'December 1, 2026',
+    author: 'Jim Ray',
+    tags: ['news', 'spaces'],
+  },
+  {
     slug: 'moderation-in-spaces',
     title: 'Moderation in Spaces',
     description: 'Moderation is critical to global atproto and just as important to get right for spaces.',
