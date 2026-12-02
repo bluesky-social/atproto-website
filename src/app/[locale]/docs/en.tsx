@@ -57,6 +57,7 @@ export default function DocsHome() {
           href="/guides/moderation"
         />
       </div>
+      <div className="[html_:where(&amp;&gt;*)]:max-w-2xl [html_:where(&amp;&gt;*)]:lg:max-w-3xl prose flex-auto dark:prose-invert"><h3>And now introducing: <a href="/guides/spaces">Spaces</a>!</h3></div>
       <div className="[html_:where(&amp;&gt;*)]:max-w-2xl [html_:where(&amp;&gt;*)]:lg:max-w-3xl prose flex-auto dark:prose-invert">
         <h2 className="scroll-mt-24">
           What is this?

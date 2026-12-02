@@ -267,7 +267,7 @@ export const navigation: Array<NavGroup> = [
       },
       {
         title: 'Spaces',
-        icon: 'sparkles',
+        icon: 'user-group',
         href: '/guides/spaces',
       },
       { title: 'SDKs', icon: 'cube', href: '/sdks' },
