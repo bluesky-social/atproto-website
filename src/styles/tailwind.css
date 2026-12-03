@@ -1,3 +1,19 @@
+/* The spaces announcement banner (SpacesBanner) sits in the page flow below
+   the fixed nav and scrolls away. Layout positions the fixed sidebar below
+   whatever part of it is still on screen. A visitor who has seen the launch
+   post gets the dismissed class on <html> (src/lib/spaces-banner.ts). */
+:root {
+  --banner-height: 2.25rem;
+}
+
+html.spaces-banner-dismissed {
+  --banner-height: 0px;
+}
+
+html.spaces-banner-dismissed [data-spaces-banner] {
+  display: none;
+}
+
 body {
   --code-container-width: calc(100vw - 2em);
 }
