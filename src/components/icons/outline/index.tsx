@@ -17,6 +17,7 @@ import { QuestionIcon } from './QuestionIcon'
 import { RectangleGroupIcon } from './RectangleGroupIcon'
 import { SparklesIcon } from './SparklesIcon'
 import { StreamIcon } from './StreamIcon'
+import { UserGroupIcon } from './UserGroupIcon'
 import { WindowIcon } from './WindowIcon'
 
 export type OutlineIconEnum =
@@ -38,6 +39,7 @@ export type OutlineIconEnum =
   | 'sparkles'
   | 'stream'
   | 'user'
+  | 'user-group'
   | 'window'
 
 export function Icon(
@@ -96,6 +98,9 @@ export function Icon(
   }
   if (props.icon === 'user') {
     return <UserIcon {...props} />
+  }
+  if (props.icon === 'user-group') {
+    return <UserGroupIcon {...props} />
   }
   if (props.icon === 'window') {
     return <WindowIcon {...props} />
