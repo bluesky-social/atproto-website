@@ -31,6 +31,7 @@ interface NavLink {
   href: string
   icon?: OutlineIconEnum
   links?: Array<NavLink> // Added for subpages
+  isNew?: boolean // Shows a yellow NEW pill after the title
 }
 
 interface NavGroup {
@@ -72,6 +73,7 @@ function NavLink({
   icon,
   tag,
   chevron,
+  isNew = false,
   active = false,
   isAnchorLink = false,
   isSubpage = false,
@@ -81,6 +83,7 @@ function NavLink({
   icon?: OutlineIconEnum
   tag?: string
   chevron?: 'right' | 'down'
+  isNew?: boolean
   active?: boolean
   isAnchorLink?: boolean
   isSubpage?: boolean
@@ -115,6 +118,11 @@ function NavLink({
       )}
       <span className="flex items-center gap-1 truncate">
         {children}
+        {isNew && (
+          <span className="ml-1 rounded-full bg-yellow-400 px-1.5 py-px text-[10px] font-semibold uppercase leading-4 tracking-wide text-zinc-950">
+            New
+          </span>
+        )}
         {isExternal && (
           <svg
             className="opacity-6 ml-0.5 inline-block h-3 w-3"
@@ -192,6 +200,7 @@ function NavigationGroup({
               <NavLink
                 href={link.href}
                 icon={link.icon}
+                isNew={link.isNew}
                 active={link.href === pathname}
                 chevron={
                   hasChildren ? (isExpanded ? 'down' : 'right') : undefined
@@ -207,6 +216,7 @@ function NavigationGroup({
                       <NavLink
                         href={sublink.href}
                         icon={sublink.icon}
+                        isNew={sublink.isNew}
                         active={sublink.href === pathname}
                         isSubpage
                       >
@@ -269,6 +279,7 @@ export const navigation: Array<NavGroup> = [
         title: 'Spaces',
         icon: 'user-group',
         href: '/guides/spaces',
+        isNew: true,
       },
       { title: 'SDKs', icon: 'cube', href: '/sdks' },
       {

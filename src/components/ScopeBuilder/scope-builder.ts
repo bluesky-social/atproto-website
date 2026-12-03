@@ -415,7 +415,7 @@ class ScopeBuilderElement extends HTMLElement {
     this.innerHTML = `
       <div class="not-prose font-sans max-w-2xl">
         <!-- Sticky scope string -->
-        <div class="sticky top-[var(--header-height)] z-10 -mx-4 px-4 pb-8 pt-4 bg-white dark:bg-zinc-900">
+        <div class="sticky top-14 z-10 -mx-4 px-4 pb-8 pt-4 bg-white dark:bg-zinc-900">
           <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
             <div class="flex items-center justify-between gap-2 px-4 py-2 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 rounded-t-xl">
               <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Generated scope string</span>

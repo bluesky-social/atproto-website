@@ -1,14 +1,17 @@
-/* The fixed Header is the 3.5rem nav row plus the announcement banner
-   (SpacesBanner). Set --banner-height to 0px when there is no banner. */
+/* The spaces announcement banner (SpacesBanner) sits in the page flow below
+   the fixed nav and scrolls away. Layout positions the fixed sidebar below
+   whatever part of it is still on screen. A visitor who has seen the launch
+   post gets the dismissed class on <html> (src/lib/spaces-banner.ts). */
 :root {
   --banner-height: 2.25rem;
-  --header-height: calc(3.5rem + var(--banner-height));
 }
 
-/* Anchor targets use scroll-mt-* values tuned for the nav row alone; this
-   adds the banner on top of them. */
-html {
-  scroll-padding-top: var(--banner-height);
+html.spaces-banner-dismissed {
+  --banner-height: 0px;
+}
+
+html.spaces-banner-dismissed [data-spaces-banner] {
+  display: none;
 }
 
 body {

@@ -345,7 +345,7 @@ export function ExplainerMobileNav({ children }: React.PropsWithChildren<{}>) {
   return (
     <div
       className={clsx(
-        'sticky top-[var(--header-height)] z-20 -mx-8 mb-1 bg-zinc-900/70 backdrop-blur',
+        'sticky top-[56px] z-20 -mx-8 mb-1 bg-zinc-900/70 backdrop-blur',
       )}
     >
       {children}

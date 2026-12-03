@@ -21,7 +21,12 @@ describe('SpacesBanner', () => {
     expect(posts.map((post) => post.slug)).toContain(href)
   })
 
-  // The Header and Layout offsets assume the banner is exactly this tall.
+  // The dismissal CSS hides the banner by this attribute.
+  it('carries the attribute the dismissal CSS targets', () => {
+    expect(html).toMatch(/<a[^>]*data-spaces-banner/)
+  })
+
+  // Layout's sidebar offset assumes the banner is exactly this tall.
   it('takes its height from --banner-height', () => {
     expect(html).toContain('h-[var(--banner-height)]')
   })
