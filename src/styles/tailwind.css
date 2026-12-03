@@ -1,3 +1,16 @@
+/* The fixed Header is the 3.5rem nav row plus the announcement banner
+   (SpacesBanner). Set --banner-height to 0px when there is no banner. */
+:root {
+  --banner-height: 2.25rem;
+  --header-height: calc(3.5rem + var(--banner-height));
+}
+
+/* Anchor targets use scroll-mt-* values tuned for the nav row alone; this
+   adds the banner on top of them. */
+html {
+  scroll-padding-top: var(--banner-height);
+}
+
 body {
   --code-container-width: calc(100vw - 2em);
 }

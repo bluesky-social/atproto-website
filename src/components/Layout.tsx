@@ -21,7 +21,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div className={clsx('h-full', !isHome && 'lg:ml-72 xl:ml-72')}>
         <motion.header
           layoutScroll
-          className="contents lg:pointer-events-none lg:fixed lg:inset-0 lg:top-14 lg:z-40 lg:flex"
+          className="contents lg:pointer-events-none lg:fixed lg:inset-0 lg:top-[var(--header-height)] lg:z-40 lg:flex"
         >
           <div
             className={clsx(
@@ -34,7 +34,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             {!isHome && <Navigation className="hidden lg:block" />}
           </div>
         </motion.header>
-        <div className="relative flex h-full flex-col pt-14">
+        <div className="relative flex h-full flex-col pt-[var(--header-height)]">
           <main className="flex-auto">
             <SyncedTabs>{children}</SyncedTabs>
           </main>
