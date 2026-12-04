@@ -9,6 +9,14 @@ export interface BlogPost {
 
 export const posts: BlogPost[] = [
   {
+    slug: 'post-quantum-atproto',
+    title: 'Post-Quantum Atproto',
+    description: 'Recent news puts elliptic curve cryptography in question. Here is where atproto stands, and how we plan to move to post-quantum algorithms.',
+    date: 'December 4, 2026',
+    author: 'Daniel Holmgren',
+    tags: ['identity', 'news'],
+  },
+  {
     slug: 'the-spaces-public-beta-is-now-live',
     title: 'The Spaces Public Beta is Now Live',
     description: 'The biggest expansion of the AT Protocol since inception is now ready for a new generation of apps.',

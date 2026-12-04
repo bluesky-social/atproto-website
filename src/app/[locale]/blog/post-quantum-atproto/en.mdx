@@ -1,0 +1,43 @@
+export const header = {
+  standardSiteUri: 'at://did:plc:ewvi7nxzyoun6zhxrhs64oiz/site.standard.document/3n3uiyx6i3g26',
+  title: 'Post-Quantum Atproto',
+  description: 'Recent news puts elliptic curve cryptography in question. Here is where atproto stands, and how we plan to move to post-quantum algorithms.',
+  date: 'December 4, 2026',
+  author: 'Daniel Holmgren',
+  tags: ['identity', 'news'],
+}
+
+## Taking stock of recent announcements
+What a week for cryptography\! First we had the [paper from Anthropic](https://github.com/anthropics/formal-math/tree/main/lattices) about a weakening of post-quantum (PQ) cryptographic algorithms. Fortunately, an [assessment from the CIRG](https://cirg.org/statements/1/) suggests this is not a practical concern, and they encourage continuing the transition to PQ algorithms.
+
+On Wednesday, the [NSA released a statement](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) advising an immediate transition to PQ cryptography. Little more information was given, but the short-to-medium term security of RSA and ECC (Elliptic Curve Cryptography) was called into question. A follow up [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) from the ONCD, NSA, and CISA states that the advances “do not present an immediate and widespread threat”. [Google just announced](https://blog.google/security/keeping-https-connections-safe-in-chrome/) that Chrome will stop trusting P-256 certificate authorities starting March 15, 2027\.
+
+There is **no known attack** on atproto today. A PQ upgrade path was already on our roadmap and factored into the design of the protocol. We’ll continue to pursue that upgrade path, now with greater urgency.
+
+## Atproto’s cryptographic primitives
+First the cryptographic primitives that are unaffected by this news:
+
+* SHA256 hashes \- used widely throughout the protocol  
+* Merkle Search Tree \- the cryptographic structure for public broadcast repositories  
+* LtHash \- the cryptographic commitment for space repositories  
+* HMAC-SHA256/HKDF-SHA256 \- used to authenticate space repositories
+
+All of these core primitives are considered to be post-quantum secure. Yesterday’s news pertains to ECC & RSA algorithms.
+
+Atproto does not use RSA, however it does use ECC in several places:
+
+* ECDSA signatures on public broadcast repository commits  
+* ECDSA signatures on PLC operations  
+* ECDSA signatures on OAuth credentials, service auth tokens and space credentials  
+* ECDH for establishing a shared secret for space repository HMACs
+
+Importantly, *there is no protocol-layer ciphertext*. A major concern when discussing the possibility of ECC vulnerabilities is “store now, decrypt later” attacks. This involves an attacker intercepting and storing encrypted data with the expectation that they will be able to crack the key sharing algorithm and then decrypt the data at some point in the future. Atproto itself is **not susceptible to this attack**. 
+
+However, atproto does rely on HTTPS as a transport protocol. In that context, confidentiality is provided by TLS which often relies on ECDH. Bluesky is upgrading our infrastructure to support modern post-quantum key exchanges such as X25519MLKEM768. We encourage other service operators in the Atmosphere to do the same.
+
+## A path forward
+Atproto, including the [new spaces protocol](https://atproto.com/blog/the-spaces-public-beta-is-now-live), was designed to be forward-compatible with PQ algorithms. At a high level, the expected changes are relatively straightforward: introduce ML-DSA alongside ECDSA and then phase out the latter, and do the same with ML-KEM alongside ECDH (as used in DHKEM). This does not mean the migration is necessarily straightforward. It will require ecosystem-wide coordination and rollout over months.
+
+We are reluctant to specify new cryptographic primitives and perform migrations in the network without input from the [IETF Working Group](https://datatracker.ietf.org/wg/atp/about/) which is now tasked with specifying the protocol, including the supported cryptographic algorithms. We expect post-quantum cryptography to be a topic of discussion on the mailing list and in the working group.
+
+In the meantime, we’ll stay alert and responsive to emerging information, and we’ll update this blog and the [community forum](https://discourse.atprotocol.community/) as plans become more concrete.
