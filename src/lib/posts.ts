@@ -14,7 +14,7 @@ export const posts: BlogPost[] = [
     description: 'Recent news puts elliptic curve cryptography in question. Here is where atproto stands, and how we plan to move to post-quantum algorithms.',
     date: 'December 4, 2026',
     author: 'Daniel Holmgren',
-    tags: ['identity', 'news'],
+    tags: ['news'],
   },
   {
     slug: 'the-spaces-public-beta-is-now-live',
