@@ -255,7 +255,24 @@ const community: LibraryGroupProp[] = [
           plc: 'none',
           oauthServer: 'none',
         },
-      }
+      },
+      {
+        href: 'https://github.com/joshlacal/Petrel',
+        sdkName: 'Petrel',
+        maintainer: { handle: 'josh.uno' },
+        status: {
+          identifiers: 'full',
+          bskyHelpers: 'full',
+          lexicon: 'full',
+          identity: 'full',
+          streaming: 'full',
+          serviceAuth: 'full',
+          crypto: 'full',
+          repo: 'full',
+          plc: 'full',
+          oauthServer: 'full',
+        },
+      },
     ],
   },
   {
