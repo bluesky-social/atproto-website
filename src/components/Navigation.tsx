@@ -281,6 +281,7 @@ export const navigation: Array<NavGroup> = [
         href: '/guides/spaces',
         isNew: true,
       },
+      { title: 'Ecosystem', icon: 'chart-bar', href: '/ecosystem' },
       { title: 'SDKs', icon: 'cube', href: '/sdks' },
       {
         title: 'Cookbook',

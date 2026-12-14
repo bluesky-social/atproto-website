@@ -1,0 +1,76 @@
+import {
+  MockDataNotice,
+  ActiveApps,
+  NewAppsChart,
+  TrendingApps,
+  NewThisMonth,
+  NetworkStats,
+  PublishingStats,
+  UpdatedAt,
+} from '@/components/ecosystem/EcosystemDashboard'
+
+export const header = {
+  title: 'Ecosystem',
+  description: 'How the atproto ecosystem is growing, updated daily',
+}
+
+export const sections = [
+  { title: 'Active apps', id: 'active-apps' },
+  { title: 'New apps', id: 'new-apps' },
+  { title: 'Trending', id: 'trending' },
+  { title: 'New this month', id: 'new-this-month' },
+  { title: 'The network', id: 'the-network' },
+  { title: 'Publishing', id: 'publishing' },
+  { title: 'Methodology', id: 'methodology' },
+]
+
+# Ecosystem
+
+Every app on atproto shares one network of people and data, so every new app makes the network more useful for the next one. This page tracks how that ecosystem is growing: how many apps people are actively using, what's new, and what's taking off.
+
+<MockDataNotice />
+
+## Active apps
+
+An app counts as active when people are using it to sign in to their accounts. Small and experimental apps count too, once they clear a minimum level of use (see [Methodology](#methodology)).
+
+<ActiveApps />
+
+## New apps
+
+Apps that crossed the activity threshold for the first time, each week.
+
+<NewAppsChart />
+
+## Trending
+
+Apps whose usage grew the most over the last four weeks, compared with the four weeks before. This isn't a ranking of the biggest apps: we show usage in broad bands, and order by growth, so a small app taking off sits alongside established ones.
+
+<TrendingApps />
+
+## New this month
+
+<NewThisMonth />
+
+## The network
+
+Apps are only part of the picture. These numbers come from the public network, and anyone can verify them.
+
+<NetworkStats />
+
+## Publishing
+
+Long-form writing on atproto uses the community-built [Standard.site](https://standard.site/) Lexicons, across many publishing platforms and websites.
+
+<PublishingStats />
+
+## Methodology
+
+<UpdatedAt />
+
+- **Active apps** are counted by OAuth client, grouped by the client's registered domain, so an app's web and mobile clients count once. An app is active on a given day or week if at least a minimum number of distinct accounts used it. Local development clients are excluded.
+- **Coverage.** App activity is measured on PDSes operated by Bluesky, which host most accounts on the network today. Apps used only by accounts on other PDSes aren't counted, so these numbers are a lower bound.
+- **Trending** compares weekly active accounts over the last four weeks with the four weeks before. Per-app usage is only ever published as a band, never as an exact number.
+- **App names and icons** come from each app's OAuth client metadata, with corrections from a list we maintain. To update how your app appears, or to leave it out, open a pull request on [this site's repository](https://github.com/bluesky-social/atproto-website).
+- **Network numbers** come from a public relay: PDS hosts and their account counts, and accounts with published [Lexicon](/guides/publishing-lexicons) schemas.
+- **Publishing.** Document counts come from the public network. Clickthroughs are measured in the Bluesky app only, when someone opens an article from a link preview.
