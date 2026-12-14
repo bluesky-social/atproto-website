@@ -71,7 +71,7 @@ This works because the filtering is the product. A general-purpose app can't kno
 
 ### Bring the conversation to your content
 
-Long-form publishing tools built on [Standard.site](https://standard.site/) often handle comments this way: when an article is published, it's also shared as a post, and replies to that post are shown under the article as its discussion. (This site's [blog](/blog) works the same way.)
+Give your users a way to share their content on the network and then capture the conversation around it back in your app. Long-form publishing tools built on [Standard.site](https://standard.site/) often handle comments this way: when an article is published, it's also shared as a post, and replies to that post are shown under the article as its discussion. (This site's [blog](/blog) works the same way.)
 
 <GuidelinesCommentsDiagram />
 
@@ -85,8 +85,6 @@ All three of those apps reuse data from the network, and none of them feels like
 - **Ranking and discovery.** What shows up first, which [feeds](/guides/feeds) you build and promote, and how people find new things.
 - **Moderation and community norms.** Which labelers you subscribe to by default, what you hide, and what kind of place you want to be.
 - **Features on top.** Reviews, schedules, drafts, bookmarks: whatever your users want that a general-purpose app doesn't do.
-
-It's worth being clear-eyed about what reuse means, though. When your users write records in a shared Lexicon, those records appear in every other app that reads that Lexicon. That's the point, but it's also a product decision: let your users know where their posts will show up. If you need content that only your app shows, that's a good sign you have a new kind of thing (see below), or that it belongs in a [Space](/guides/spaces).
 
 ## Reuse, extend, or define
 
@@ -110,7 +108,7 @@ The sidecar is often the right answer for "X, but with one extra feature." A cyc
 Whichever branch you're on, two habits keep the network healthy:
 
 - **Use the original schema when it means the same thing.** Two schemas for the same concept split the network and make every other developer's job harder.
-- **Write only into namespaces you control.** Records in someone else's namespace should follow their Lexicons. If you need something different, define it under a domain you control.
+- **Write only into namespaces you control.** Records in someone else's namespace should follow their Lexicons. If you need something different, define it under a domain you control. If you have something that should be private, put it in a [Space](/guides/spaces).
 
 ### When to go your own way
 
