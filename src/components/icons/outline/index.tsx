@@ -3,6 +3,7 @@ import { UserIcon } from '../UserIcon'
 import { AcademicCapIcon } from './AcademicCapIcon'
 import { BookIcon } from './BookIcon'
 import { BriefcaseIcon } from './BriefcaseIcon'
+import { ChartBarIcon } from './ChartBarIcon'
 import { CloudIcon } from './CloudIcon'
 import { CubeIcon } from './CubeIcon'
 import { DatabaseIcon } from './DatabaseIcon'
@@ -24,6 +25,7 @@ export type OutlineIconEnum =
   | 'academic-cap'
   | 'book'
   | 'briefcase'
+  | 'chart-bar'
   | 'cloud'
   | 'cube'
   | 'database'
@@ -53,6 +55,9 @@ export function Icon(
   }
   if (props.icon === 'briefcase') {
     return <BriefcaseIcon {...props} />
+  }
+  if (props.icon === 'chart-bar') {
+    return <ChartBarIcon {...props} />
   }
   if (props.icon === 'cloud') {
     return <CloudIcon {...props} />
