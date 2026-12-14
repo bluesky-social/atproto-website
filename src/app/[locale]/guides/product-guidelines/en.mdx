@@ -1,0 +1,165 @@
+import { GuidelinesSiloDiagram } from './GuidelinesSiloDiagram'
+import { GuidelinesCuratedDiagram } from './GuidelinesCuratedDiagram'
+import { GuidelinesTopicalDiagram } from './GuidelinesTopicalDiagram'
+import { GuidelinesCommentsDiagram } from './GuidelinesCommentsDiagram'
+import { GuidelinesLexiconDecisionDiagram } from './GuidelinesLexiconDecisionDiagram'
+import { GuidelinesSidecarDiagram } from './GuidelinesSidecarDiagram'
+import { GuidelinesUnknownContentDiagram } from './GuidelinesUnknownContentDiagram'
+
+export const header = {
+  title: 'Product Guidelines',
+  description: 'What a polished atproto app looks like, and the patterns that get you there',
+}
+
+The rest of these docs describe how to build on atproto. This page is about *what to build*: the product decisions that separate an app people keep coming back to from a weekend project. It's opinionated on purpose. None of it is required by the protocol, but these are the patterns we've seen work across the ecosystem.
+
+The short version: **you are not starting from zero.** Every atproto app launches into a network that already has people, relationships, and conversations in it. The best apps lean into that.
+
+## Sign-in
+
+Your sign-in screen is the first thing people see, so it's worth getting right.
+
+- **Ask for a handle, not a provider.** People might host their account with any of many providers, with a community PDS, or on their own server. A handle field (with typeahead, if you can) works for all of them, and makes it clear your app is for everyone on the network.
+- **Use [OAuth](/guides/auth).** Users shouldn't have to paste a credential into your app, and they should be able to revoke your access from their PDS.
+- **Show handles, not DIDs.** DIDs are for your database. People are `@alice.example.com`. Handles can change, so store DIDs and resolve handles for display.
+- **Make sign-out real.** Sign-out should revoke the session, and it should be easy to find.
+
+## Permissions
+
+- **Ask for what you use.** Request specific [permissions](/guides/permission-requests) through a [permission set](/guides/permission-sets), rather than `transition:generic`. A consent screen that lists exactly what your app does builds trust.
+- **Ask when you need it.** Use [progressive scope requests](/guides/oauth-patterns#progressive-scope-requests): get the minimum at sign-in, and ask for more when someone reaches the feature that needs it.
+
+## Start with a full room
+
+The single biggest advantage you have on atproto is that your users already have a social graph, profiles, and content. An app that opens to an empty feed and a "find your friends" screen leaves that on the table.
+
+- **Reuse the [social graph](/guides/social-graph).** If your app has a notion of following, start from the follows people already have. Let users refine it later.
+- **Show something on day one.** Backfill the data your app cares about before you launch, so your first users see a living app. See [Backfilling](/guides/backfilling).
+- **Reuse profiles.** People have already picked an avatar and written a bio. Show those by default, and treat app-specific profile fields as additions.
+
+## Building an alternative to a big app
+
+We see a lot of new projects that set out to be "X, but on atproto," and we love that impulse. It's also where a little product thinking goes a long way, because it's tempting to rebuild the product you're replacing, when the network already has the hardest part, the people, right there.
+
+On most platforms, an alternative app has to win users one at a time, and every user it wins has to leave their friends behind. On atproto, that isn't true. **If your app speaks the same Lexicons as the app you're replacing, your users don't have to leave anything behind**: their posts, their followers, and the people they follow are all still there, and they can keep talking to people who never switch.
+
+<GuidelinesSiloDiagram />
+
+The trap is copying an existing schema under a new name and starting a parallel network. It feels like independence, but it means competing with a network effect instead of using one: your users start with no posts, no followers, and nobody to talk to.
+
+## Start from a topic, not a timeline
+
+The most compelling apps we've seen don't try to be a better general-purpose timeline. They pick a topic, and then find the slice of the existing network that's about it. The result feels like a purpose-built app, not a reskinned feed, but it's full of real people and real conversations from the first day.
+
+The sketches below are colored by where each piece of data comes from: <span className="text-[#1971c2] dark:text-[#74c0fc]">blue</span> is data that was already on the network, <span className="text-[#9c36b5] dark:text-[#e599f7]">purple</span> is data in your app's own Lexicons, and <span className="text-[#2f9e44] dark:text-[#8ce99a]">green</span> is a choice you curate.
+
+### Feature the people who are already here
+
+A film review app needs reviews, which it can store in its own Lexicon. But a lot of the people who'd write great reviews are already on the network, posting about film. Instead of waiting for them to show up, curate a list of them, and show their existing posts alongside your app's own reviews and editorial lists.
+
+<GuidelinesCuratedDiagram />
+
+The app is still unmistakably a film app: reviews, ratings, lists, and posters lead. The existing posts make it feel alive, and give the critics a reason to try it, since they're already featured. Notice what this app *doesn't* do: it doesn't call itself a social network, and it doesn't ask anyone to rebuild their following.
+
+### Filter the network to a topic
+
+A sports app has its own data, like scores, schedules, and favorite teams. Posts about those teams are already being written everywhere on the network, by reporters, fans, and stats accounts. A team page can filter those posts down to the team, using a mix of known accounts, hashtags, and keywords, and put them next to the app's own data.
+
+<GuidelinesTopicalDiagram />
+
+This works because the filtering is the product. A general-purpose app can't know which posts are about a given team during a given game; a sports app can. When people post from the app, their posts go out to the whole network too, so they're joining the conversation that's already happening, not starting a separate one.
+
+### Bring the conversation to your content
+
+Long-form publishing tools built on [Standard.site](https://standard.site/) often handle comments this way: when an article is published, it's also shared as a post, and replies to that post are shown under the article as its discussion. (This site's [blog](/blog) works the same way.)
+
+<GuidelinesCommentsDiagram />
+
+There's no separate comment system to sign up for, moderate from scratch, or seed with activity. Readers reply from whatever app they already use, and those replies appear on the article. The article reaches people where they are, and the discussion comes back to where the article lives.
+
+### Compete on the experience
+
+All three of those apps reuse data from the network, and none of them feels like a clone of anything. That's because most of what people experience about an app isn't in the record schema:
+
+- **The interface.** Layout, typography, density, accessibility, and how fast it feels.
+- **Ranking and discovery.** What shows up first, which [feeds](/guides/feeds) you build and promote, and how people find new things.
+- **Moderation and community norms.** Which labelers you subscribe to by default, what you hide, and what kind of place you want to be.
+- **Features on top.** Reviews, schedules, drafts, bookmarks: whatever your users want that a general-purpose app doesn't do.
+
+It's worth being clear-eyed about what reuse means, though. When your users write records in a shared Lexicon, those records appear in every other app that reads that Lexicon. That's the point, but it's also a product decision: let your users know where their posts will show up. If you need content that only your app shows, that's a good sign you have a new kind of thing (see below), or that it belongs in a [Space](/guides/spaces).
+
+## Reuse, extend, or define
+
+When you need to store something, work through these questions in order:
+
+<GuidelinesLexiconDecisionDiagram />
+
+**Reuse it as-is** when an existing record already means what you mean. A post is a post, a follow is a follow. Before you define anything, search for existing Lexicons (for example, on [Lexicon Garden](https://lexicon.garden)). It's common to find that someone has already defined what you need.
+
+**Extend it** when it's the same thing, but you need a bit more data. Lexicons are designed to be [extended without being forked](/guides/lexicon-style-guide#lexicon-evolution):
+
+- **Open unions** let you add your own types to a field that's already designed to take them, like an embed on a post, or a feature in rich text.
+- **Sidecar records** sit next to the original in the same repo, under the same record key but in a collection you own. Other apps see the original record and keep working; your app reads both.
+
+<GuidelinesSidecarDiagram />
+
+The sidecar is often the right answer for "X, but with one extra feature." A cycling app can share rides as ordinary posts, so that friends in any app see them, and keep the stats in a sidecar only it needs to understand.
+
+**Define your own** when you have a genuinely new kind of thing: a review, a recording, a ride, a recipe. This is where most interesting new apps live, and it's what Lexicons are for. Even then, build on what's around it: use atproto identities, start from existing follows, and reference existing records with `com.atproto.repo.strongRef` rather than copying them.
+
+Whichever branch you're on, two habits keep the network healthy:
+
+- **Use the original schema when it means the same thing.** Two schemas for the same concept split the network and make every other developer's job harder.
+- **Write only into namespaces you control.** Records in someone else's namespace should follow their Lexicons. If you need something different, define it under a domain you control.
+
+### When to go your own way
+
+Sometimes a parallel schema really is the right call: you need different semantics, different validation, or a different relationship to moderation than an existing Lexicon allows. That's legitimate. A good test is whether you can explain *what your records mean that the existing ones don't*. "Our posts are long-form and versioned" is a great answer. If you go this way, still reuse identity and the graph, publish your Lexicon, and consider what it would take for other apps to read your data too.
+
+## Interoperability
+
+Interoperability isn't a feature you add at the end. It's what makes an atproto app different from an app that happens to use atproto for login. It has two halves: being a good reader of other people's data, and being a good author of your own.
+
+### Reading other apps' data
+
+Records on the network are written by many apps, at many versions. Design for that.
+
+- **Expect fields you don't know.** Extra fields and new versions are normal under the [Lexicon evolution rules](/guides/lexicon-style-guide#lexicon-evolution). Ignore what you don't understand, and keep the rest.
+- **Expect types you don't know in open unions.** An embed might be an image, a video, or something an app shipped last week. Render the parts you understand and show a fallback for the rest.
+- **Keep one record from breaking a view.** A malformed record should be skipped, so the feed or thread around it still loads.
+
+<GuidelinesUnknownContentDiagram />
+
+A good fallback is small and honest: it says what kind of thing it is (if you can tell from the NSID or the Lexicon description) and where to go to see it. That turns content you can't render into a link to another app, which is a much better experience than a blank card, and good for the whole ecosystem.
+
+- **Follow edits and deletes.** Records are mutable. When a record is updated or deleted on the network, your views should follow promptly. See [Accounts and deletions](/guides/account-lifecycle).
+- **Link to records, not copies.** When you refer to someone else's content, reference it by AT URI and resolve it, so it stays attributed and up to date.
+
+### Writing data other apps can use
+
+Your users' data doesn't belong to your app. Other developers will read it, sometimes in ways you didn't expect. Make that easy.
+
+- **Write valid records.** Validate against the Lexicon before you write, so other apps can rely on what they read.
+- **Keep app state in your own collections.** UI preferences, drafts, and internal bookkeeping belong in your own collections (or your own database), rather than in fields added to a shared record.
+- **Design for evolution.** Follow the [Lexicon style guide](/guides/lexicon-style-guide): make fields optional unless they're truly required, make unions open, and assume you'll want to extend things later.
+- **Publish your Lexicons.** A [published](/guides/publishing-lexicons) Lexicon is something anyone can resolve, validate against, and build on.
+- **Document what your records mean.** Use the `description` fields in your Lexicons, so the next developer can tell what a record is for without reading your source code.
+- **Make it easy to get from data back to your app.** Someone who finds one of your records in another app should be able to open it in yours. Give every record a stable, shareable URL that maps from its AT URI.
+
+Think of your Lexicons as a public API. The apps that treat them that way become the foundation other apps build on, which is the best position an atproto app can be in.
+
+## Moderation
+
+- **Subscribe to labelers.** Apply the labels your users would expect, and let them choose which [labelers](/guides/labels) to subscribe to.
+- **Honor self-labels.** In particular, `!no-unauthenticated` means content shouldn't be shown to logged-out users. Users set it deliberately.
+- **Respect blocks.** If you reuse the social graph, reuse blocks too, so a block made in one app holds in yours.
+- **Have a plan for reports.** Know where reports go and who handles them before you launch. See [Moderation](/guides/moderation).
+
+## Polish
+
+The small things are what make an app feel trustworthy.
+
+- **Link previews.** Every shareable page should have good Open Graph tags and images, since that's how many people will first see your app.
+- **Optimistic updates.** Writes go to the user's PDS and come back through the network, which takes a moment. Update the UI immediately rather than waiting for the round trip.
+- **Clear loading and error states.** A slow PDS or a missing record should look like exactly that, so people know what's happening.
+- **Accessibility.** Alt text on images (and a prompt to write it), keyboard navigation, and readable contrast in both light and dark modes.
