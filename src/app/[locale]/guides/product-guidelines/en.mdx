@@ -22,8 +22,8 @@ Your sign-in screen is the first thing people see, so it's worth getting right. 
 
 - **DO use [OAuth](/guides/auth)**. OAuth is the best, most secure way to get people to sign into the Atmosphere.
 - **DO ask for a handle**. Handles are a familiar construct for most people - even if they don't know all of the underlying details of how DIDs work. Consider including a typeahead library that will help them find their handle. TK include a few libraries here.
-- **DON'T ask for app passwords**. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for [CLI scripts](/guides/bot-tutorial).
-- **DON'T ask for a PDS host or platform provider**. Not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the [typeahead search](https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead?q=atproto.com&limit=1) do its work and sort out those backend details.
+- **DO NOT ask for app passwords**. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for [CLI scripts](/guides/bot-tutorial).
+- **DO NOT ask for a PDS host or platform provider**. Not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the [typeahead search](https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead?q=atproto.com&limit=1) do its work and sort out those backend details.
 
 - **Show handles, not DIDs.** DIDs are for your database. People are `@alice.example.com`. Handles can change, so store DIDs and resolve handles for display.
 - **Make sign-out real.** Sign-out should revoke the session, and it should be easy to find.
@@ -45,25 +45,23 @@ The single biggest advantage you have on atproto is that your users already have
 
 We see a lot of new projects that set out to be "X, but on atproto," and we love that impulse. It's also where a little product thinking goes a long way, because it's tempting to rebuild the product you're replacing, when the network already has the hardest part, the people, right there.
 
-On most platforms, an alternative app has to win users one at a time, and every user it wins has to leave their friends behind. On atproto, that isn't true. **If your app speaks the same Lexicons as the app you're replacing, your users don't have to leave anything behind**: their posts, their followers, and the people they follow are all still there, and they can keep talking to people who never switch.
-
 <GuidelinesSiloDiagram />
 
-The trap is copying an existing schema under a new name and starting a parallel network. It feels like independence, but it means competing with a network effect instead of using one: your users start with no posts, no followers, and nobody to talk to.
+On most platforms, an alternative app has to win users one at a time, and every user it wins has to leave their friends behind. On atproto, that isn't true. **If your app speaks the same Lexicons as the app you're replacing, your users don't have to leave anything behind**: their posts, their followers, and the people they follow are all still there, and they can keep talking to people who never switch.
 
 ## Start from a topic, not a timeline
 
-The most compelling apps we've seen don't try to be a better general-purpose timeline. They pick a topic, and then find the slice of the existing network that's about it. The result feels like a purpose-built app, not a reskinned feed, but it's full of real people and real conversations from the first day.
+The most compelling apps we've seen don't try to be a better general-purpose timeline. They pick a domain, and then find the slice of the existing network that's about it. The result feels like a purpose-built app, not a reskinned feed, but it's full of real people and real conversations from the first day.
 
 The sketches below are colored by where each piece of data comes from: <span className="text-[#1971c2] dark:text-[#74c0fc]">blue</span> is data that was already on the network, <span className="text-[#9c36b5] dark:text-[#e599f7]">purple</span> is data in your app's own Lexicons, and <span className="text-[#2f9e44] dark:text-[#8ce99a]">green</span> is a choice you curate.
 
 ### Feature the people who are already here
 
-A film review app needs reviews, which it can store in its own Lexicon. But a lot of the people who'd write great reviews are already on the network, posting about film. Instead of waiting for them to show up, curate a list of them, and show their existing posts alongside your app's own reviews and editorial lists.
+A film review app needs reviews, which it can store in its own Lexicon. But a lot of the people who'd write great reviews are already on the network, posting. Instead of waiting for them to show up, curate a list of them, and show their existing posts alongside your app's own reviews and editorial lists.
 
 <GuidelinesCuratedDiagram />
 
-The app is still unmistakably a film app: reviews, ratings, lists, and posters lead. The existing posts make it feel alive, and give the critics a reason to try it, since they're already featured. Notice what this app *doesn't* do: it doesn't call itself a social network, and it doesn't ask anyone to rebuild their following.
+The app is still unmistakably a film app: reviews, ratings, lists, and posters lead. The existing posts make it feel alive, and give the critics a reason to try it, since they're already featured. Notice what this app *doesn't* do: it doesn't ask anyone to rebuild their following.
 
 ### Filter the network to a topic
 
@@ -88,7 +86,7 @@ All three of those apps reuse data from the network, and none of them feels like
 - **The interface.** Layout, typography, density, accessibility, and how fast it feels.
 - **Ranking and discovery.** What shows up first, which [feeds](/guides/feeds) you build and promote, and how people find new things.
 - **Moderation and community norms.** Which labelers you subscribe to by default, what you hide, and what kind of place you want to be.
-- **Features on top.** Reviews, schedules, drafts, bookmarks: whatever your users want that a general-purpose app doesn't do.
+- **Features on top.** Reviews, schedules, stickers, [web tiles](https://webtil.es/): whatever your users want that a general-purpose app doesn't do.
 
 ## Reuse, extend, or define
 
@@ -142,10 +140,7 @@ A good fallback is small and honest: it says what kind of thing it is (if you ca
 Your users' data doesn't belong to your app. Other developers will read it, sometimes in ways you didn't expect. Make that easy.
 
 - **Write valid records.** Validate against the Lexicon before you write, so other apps can rely on what they read.
-- **Keep app state in your own collections.** UI preferences, drafts, and internal bookkeeping belong in your own collections (or your own database), rather than in fields added to a shared record.
 - **Design for evolution.** Follow the [Lexicon style guide](/guides/lexicon-style-guide): make fields optional unless they're truly required, make unions open, and assume you'll want to extend things later.
-- **Publish your Lexicons.** A [published](/guides/publishing-lexicons) Lexicon is something anyone can resolve, validate against, and build on.
-- **Document what your records mean.** Use the `description` fields in your Lexicons, so the next developer can tell what a record is for without reading your source code.
 - **Make it easy to get from data back to your app.** Someone who finds one of your records in another app should be able to open it in yours. Give every record a stable, shareable URL that maps from its AT URI.
 
 Think of your Lexicons as a public API. The apps that treat them that way become the foundation other apps build on, which is the best position an atproto app can be in.
@@ -163,7 +158,6 @@ The small things are what make an app feel trustworthy.
 
 - **Link previews.** Every shareable page should have good Open Graph tags and images, since that's how many people will first see your app.
 - **Optimistic updates.** Writes go to the user's PDS and come back through the network, which takes a moment. Update the UI immediately rather than waiting for the round trip.
-- **Clear loading and error states.** A slow PDS or a missing record should look like exactly that, so people know what's happening.
 - **Accessibility.** Alt text on images (and a prompt to write it), keyboard navigation, and readable contrast in both light and dark modes.
 
 ## Review your app with an AI agent
