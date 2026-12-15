@@ -5,6 +5,7 @@ import { GuidelinesCommentsDiagram } from './GuidelinesCommentsDiagram'
 import { GuidelinesLexiconDecisionDiagram } from './GuidelinesLexiconDecisionDiagram'
 import { GuidelinesSidecarDiagram } from './GuidelinesSidecarDiagram'
 import { GuidelinesUnknownContentDiagram } from './GuidelinesUnknownContentDiagram'
+import { ReviewPrompt } from './ReviewPrompt'
 
 export const header = {
   title: 'Product Guidelines',
@@ -21,8 +22,8 @@ Your sign-in screen is the first thing people see, so it's worth getting right. 
 
 - **DO use [OAuth](/guides/auth)**. OAuth is the best, most secure way to get people to sign into the Atmosphere.
 - **DO ask for a handle**. Handles are a familiar construct for most people - even if they don't know all of the underlying details of how DIDs work. Consider including a typeahead library that will help them find their handle. TK include a few libraries here.
-- **DO NOT ask for app passwords**. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for CLI scripts.
-- **DO NOT ask for a PDS host or platform provider**. Not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the typeahead libary do it's work and sort out those backend details.
+- **DON'T ask for app passwords**. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for [CLI scripts](/guides/bot-tutorial).
+- **DON'T ask for a PDS host or platform provider**. Not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the [typeahead search](https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead?q=atproto.com&limit=1) do its work and sort out those backend details.
 
 - **Show handles, not DIDs.** DIDs are for your database. People are `@alice.example.com`. Handles can change, so store DIDs and resolve handles for display.
 - **Make sign-out real.** Sign-out should revoke the session, and it should be easy to find.
@@ -169,83 +170,4 @@ The small things are what make an app feel trustworthy.
 
 If you're using an AI agent to help you build your app, you can use the following prompt as a pre-release review to help you make sure you're sticking to the guidelines above. Totally optional, of course.
 
-
-{/* The prompt restates the guidelines above. If you change one, change both. */}
-
-```text {{ title: 'Review prompt', copyLabel: 'Copy Prompt', containerClassName: '[&_pre]:max-h-96 [&_pre]:overflow-y-auto [&_pre]:whitespace-pre-wrap' }}
-Review this app against the AT Protocol (atproto) product guidelines below. They come from https://atproto.com/guides/product-guidelines, which has the full explanations.
-
-## How to review
-
-1. Read the code first. Work out what the app does, which Lexicons it reads and writes, and which atproto features it uses.
-2. Check the app against every guideline below. Skip the ones that don't apply, and say why.
-3. Base each finding on evidence, with file and line references. If you can't verify something from the code, such as a moderation process or how a screen looks, list it as a question for me. Don't guess.
-4. These guidelines are opinions, not protocol requirements. If the app departs from one for a good reason, say so and don't count it as a problem.
-5. Don't change any code yet. Report first, then ask me what to fix.
-
-## Guidelines
-
-### Sign-in
-- Ask for a handle, not a provider. Sign-in works for an account on any host. Handle typeahead is a plus.
-- Use OAuth. Never ask users to paste a credential into the app.
-- Show handles, not DIDs. Store DIDs, and resolve handles for display, because handles can change.
-- Sign-out revokes the session and is easy to find.
-
-### Permissions
-- Request specific permissions through a permission set, rather than `transition:generic`.
-- Request the minimum at sign-in. Ask for more when someone reaches the feature that needs it.
-
-### Start with a full room
-- If the app has a notion of following, start from the follows people already have, and let users refine it later.
-- Backfill the data the app cares about, so the first users see a living app and not an empty one.
-- Show people's existing profiles by default. Treat app-specific profile fields as additions.
-
-### Product focus
-- If the app is an alternative to an existing atproto app, it uses the same Lexicons, so users keep their posts, followers, and follows. It doesn't copy a schema under a new name and start a parallel network.
-- Look for ways to use what's already on the network: feature people who already post about the topic, filter existing posts to the topic, or show replies to a shared post as the discussion on the app's own content.
-- The app stands apart through its interface, ranking and discovery, moderation and community norms, and features, rather than through a duplicate schema.
-
-### Reuse, extend, or define
-For each record type the app writes, work through these in order:
-- Reuse an existing Lexicon as-is when it already means the same thing. Search for one before defining anything, for example on https://lexicon.garden.
-- Extend it when it's the same thing with a bit more data. Use an open union, or a sidecar record: same repo, same record key, in a collection the app owns.
-- Define a new Lexicon only for a genuinely new kind of thing, or when the app needs different semantics, validation, or moderation. The app should be able to explain what its records mean that existing ones don't. It still uses atproto identities and existing follows, and references existing records with `com.atproto.repo.strongRef` rather than copying them.
-- Write new record types only into namespaces the app controls. Records in someone else's namespace follow their Lexicons.
-- Put data that should be private in a Space, not in a public record.
-
-### Reading other apps' data
-- Ignore unknown fields, and preserve them when updating a record.
-- Handle unknown types in open unions. Render the parts the app understands, and show a small fallback for the rest that says what it is and where to see it.
-- Skip a malformed record, so the feed or thread around it still loads.
-- Follow edits and deletes on the network promptly.
-- Reference other people's content by AT URI and resolve it, rather than storing copies.
-
-### Writing data other apps can use
-- Validate records against their Lexicon before writing.
-- Keep UI preferences, drafts, and internal bookkeeping in the app's own collections or database, not in fields added to a shared record.
-- Design Lexicons to evolve: fields are optional unless truly required, and unions are open.
-- Publish the app's Lexicons so anyone can resolve them.
-- Use `description` fields to document what records mean.
-- Give every record a stable, shareable URL that maps from its AT URI.
-
-### Moderation
-- Apply the labels users would expect, and let users choose which labelers to subscribe to.
-- Honor self-labels. In particular, don't show `!no-unauthenticated` content to logged-out users.
-- If the app reuses the social graph, it respects existing blocks too.
-- Have a plan for where reports go and who handles them.
-
-### Polish
-- Every shareable page has good Open Graph tags and an image.
-- The UI updates immediately on writes, without waiting for the round trip through the network.
-- A slow PDS or a missing record gets a clear loading or error state.
-- Images have alt text, and people are prompted to write it. Keyboard navigation works, and contrast is readable in light and dark modes.
-
-## Report
-
-1. A short summary: what the app does well, and the most important thing to improve.
-2. Findings, most important to users first. For each one: the guideline, what the app does now with file and line references, and a specific suggested fix.
-3. Questions for me about anything you couldn't verify.
-4. Guidelines you skipped, with a short reason for each.
-
-Then ask me which findings to fix.
-```
+<ReviewPrompt />
