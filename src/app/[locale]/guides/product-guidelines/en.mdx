@@ -11,16 +11,19 @@ export const header = {
   description: 'What a polished atproto app looks like, and the patterns that get you there',
 }
 
-The rest of these docs describe how to build on atproto. This page is about *what to build*: the product decisions that separate an app people keep coming back to from a weekend project. It's opinionated on purpose. None of it is required by the protocol, but these are the patterns we've seen work across the ecosystem.
+The rest of these docs describe how to build an app on atproto. This page is about *what to build*: the product decisions that separate a weekend project from an app people keep coming back to. These are guidelines based on what we've seen work, not requirements. It's opinionated on purpose.
 
 The short version: **you are not starting from zero.** Every atproto app launches into a network that already has people, relationships, and conversations in it. The best apps lean into that.
 
 ## Sign-in
 
-Your sign-in screen is the first thing people see, so it's worth getting right.
+Your sign-in screen is the first thing people see, so it's worth getting right. It is also likely to be the first introduction to the wider Atmosphere for many people. Don't feel like you need to explain all of the concepts embedded in a decentralized network, use the affordances that the protocol provides though.
 
-- **Ask for a handle, not a provider.** People might host their account with any of many providers, with a community PDS, or on their own server. A handle field (with typeahead, if you can) works for all of them, and makes it clear your app is for everyone on the network.
-- **Use [OAuth](/guides/auth).** Users shouldn't have to paste a credential into your app, and they should be able to revoke your access from their PDS.
+- **DO use [OAuth](/guides/auth)**. OAuth is the best, most secure way to get people to sign into the Atmosphere.
+- **DO ask for a handle**. Handles are a familiar construct for most people - even if they don't know all of the underlying details of how DIDs work. Consider including a typeahead library that will help them find their handle. TK include a few libraries here.
+- **DO NOT ask for app passwords**. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for CLI scripts.
+- **DO NOT ask for a PDS host or platform provider**. Not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the typeahead libary do it's work and sort out those backend details.
+
 - **Show handles, not DIDs.** DIDs are for your database. People are `@alice.example.com`. Handles can change, so store DIDs and resolve handles for display.
 - **Make sign-out real.** Sign-out should revoke the session, and it should be easy to find.
 

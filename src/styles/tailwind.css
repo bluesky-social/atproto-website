@@ -81,6 +81,36 @@ div#kapa-widget-container {
 @tailwind components;
 @tailwind utilities;
 
+/* "DO" and "DO NOT" list items, marked by rehypeGuidelineItems. These set
+   list-style-type because Safari ignores `content` on ::marker. */
+li[data-guideline='do'] {
+  list-style-type: '✓';
+}
+
+li[data-guideline='do-not'] {
+  list-style-type: '✗';
+}
+
+li[data-guideline]::marker {
+  font-weight: 700;
+}
+
+li[data-guideline='do']::marker {
+  color: theme('colors.green.600');
+}
+
+li[data-guideline='do-not']::marker {
+  color: theme('colors.red.600');
+}
+
+.dark li[data-guideline='do']::marker {
+  color: theme('colors.green.400');
+}
+
+.dark li[data-guideline='do-not']::marker {
+  color: theme('colors.red.400');
+}
+
 /** EXCALIFONT (diagrams) **/
 
 @font-face {
