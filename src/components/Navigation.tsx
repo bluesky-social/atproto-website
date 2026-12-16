@@ -283,7 +283,7 @@ export const navigation: Array<NavGroup> = [
       },
       {
         title: 'Product Guidelines',
-        icon: 'sparkles',
+        icon: 'swatch',
         href: '/guides/product-guidelines',
       },
       { title: 'SDKs', icon: 'cube', href: '/sdks' },
