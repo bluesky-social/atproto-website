@@ -392,3 +392,97 @@ const byline = (api, x, y, name, color, size = 15) => {
   api.text(595, 386, 'open in otherapp', 'muted', 15)
   d.write()
 }
+
+// 8. A shared community Lexicon: two event apps and a site widget all read
+// the same event and RSVP records, whichever app wrote them.
+{
+  const d = diagram('GuidelinesCalendarDiagram', {
+    w: 800,
+    h: 520,
+    vars: ['carol', 'alice', 'bob', 'muted', 'ink', 'bg'],
+    label:
+      "Carol's repo holds a calendar event. Alice's repo holds an RSVP to it, written from Smoke Signal, and Bob's holds one written from atmo.rsvp. All of them use the community.lexicon.calendar Lexicons, so Smoke Signal, atmo.rsvp, and a schedule widget on your own site read the same records, and each one shows the event with both people going.",
+  })
+  const { api } = d
+  ;[
+    [20, 'carol', "carol's repo", 'calendar.event', 'book club · thu 7pm', null],
+    [280, 'alice', "alice's repo", 'calendar.rsvp', 'going → book club', 'written from Smoke Signal'],
+    [540, 'bob', "bob's repo", 'calendar.rsvp', 'going → book club', 'written from atmo.rsvp'],
+  ].forEach(([x, c, repo, nsid, value, via]) => {
+    api.rect(x, 20, 240, 140, c)
+    api.text(x + 16, 48, repo, c, 17, 'start')
+    api.rect(x + 16, 62, 208, 80, c)
+    api.text(x + 30, 86, nsid, c, 14, 'start')
+    api.text(x + 120, 124, value, c, 16)
+    if (via) api.text(x + 120, 186, via, 'muted', 14)
+    api.arrow(x + 120, 196, x + 120, 236)
+  })
+
+  api.rect(20, 240, 760, 56, 'ink', { dash: '7 7' })
+  api.text(400, 274, 'community.lexicon.calendar records, on the network', 'ink', 17)
+  ;[
+    [20, 'Smoke Signal'],
+    [280, 'atmo.rsvp'],
+    [540, 'a widget on your site'],
+  ].forEach(([x, app]) => {
+    api.arrow(x + 120, 300, x + 120, 340)
+    api.rect(x, 346, 240, 154)
+    api.text(x + 16, 374, app, 'ink', 17, 'start')
+    api.rect(x + 16, 388, 208, 96, 'carol')
+    api.text(x + 120, 416, 'book club · thu 7pm', 'carol', 15)
+    api.circle(x + 44, 456, 26, 'alice')
+    api.circle(x + 70, 456, 26, 'bob')
+    api.text(x + 94, 462, '2 going', 'ink', 15, 'start')
+  })
+  d.write()
+}
+
+// 9. Define your own: a forge's records in its own Lexicons, with private
+// repositories in a Space, all under the identity people already have.
+{
+  const d = diagram('GuidelinesForgeDiagram', {
+    w: 800,
+    h: 490,
+    vars: ['alice', 'bob', 'yours', 'muted', 'ink', 'bg'],
+    label:
+      "Alice signs in to a code forge with the same identity she uses in every app. Her public records, a repository, an issue, and a pull request, use the forge's own Lexicons, and anyone can read them from any app. A second repository and its issue are in a Space whose members are Alice and Bob, so only they can read it.",
+  })
+  const { api } = d
+  api.text(400, 40, '@alice.example.com: the same identity in every app', 'alice', 18)
+  api.arrow(300, 54, 205, 96, 'alice')
+  api.arrow(500, 54, 595, 96, 'alice')
+
+  api.rect(20, 100, 370, 230)
+  api.text(205, 132, "public, in the forge's own Lexicons", 'yours', 16)
+  ;[
+    [150, 'repo · my-project'],
+    [204, 'issue · build fails on arm64'],
+    [258, 'pull · fix the arm64 build'],
+  ].forEach(([y, t]) => {
+    api.rect(40, y, 330, 44, 'yours')
+    api.text(56, y + 28, t, 'yours', 15, 'start')
+  })
+
+  api.rect(410, 100, 370, 230, 'bob', { dash: '7 7' })
+  api.text(595, 132, 'a Space, for members only', 'bob', 17)
+  ;[
+    [150, 'repo · secret-project'],
+    [204, 'issue · launch checklist'],
+  ].forEach(([y, t]) => {
+    api.rect(430, y, 330, 44, 'yours')
+    api.text(446, y + 28, t, 'yours', 15, 'start')
+  })
+  api.circle(450, 290, 26, 'alice')
+  api.circle(476, 290, 26, 'bob')
+  api.text(498, 296, 'members: alice, bob', 'bob', 15, 'start')
+
+  api.arrow(205, 336, 205, 386)
+  api.text(205, 414, 'anyone, from any app', 'ink', 18)
+  ;[165, 205, 245].forEach((x) => api.circle(x, 452, 30, 'muted'))
+
+  api.arrow(595, 336, 595, 386, 'bob')
+  api.text(595, 414, 'only alice and bob', 'bob', 18)
+  api.circle(575, 452, 30, 'alice')
+  api.circle(615, 452, 30, 'bob')
+  d.write()
+}

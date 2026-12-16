@@ -5,6 +5,8 @@ import { GuidelinesCommentsDiagram } from './GuidelinesCommentsDiagram'
 import { GuidelinesLexiconDecisionDiagram } from './GuidelinesLexiconDecisionDiagram'
 import { GuidelinesSidecarDiagram } from './GuidelinesSidecarDiagram'
 import { GuidelinesUnknownContentDiagram } from './GuidelinesUnknownContentDiagram'
+import { GuidelinesCalendarDiagram } from './GuidelinesCalendarDiagram'
+import { GuidelinesForgeDiagram } from './GuidelinesForgeDiagram'
 import { ReviewPrompt } from './ReviewPrompt'
 
 export const header = {
@@ -15,6 +17,8 @@ export const header = {
 The rest of these docs describe how to build an app on atproto. This page is about *what to build*: the product decisions that separate a weekend project from an app people keep coming back to. These are guidelines based on what we've seen work, not requirements. It's opinionated on purpose.
 
 The short version: **you are not starting from zero.** Every atproto app launches into a network that already has people, relationships, and conversations in it. The best apps lean into that.
+
+Some of the examples below build on posts and follows, but the same patterns apply to apps that have nothing to do with posting, like a code forge or an events calendar: reuse what's already on the network, define what's genuinely new, and make your data easy for the next app to read.
 
 ## Sign-in
 
@@ -96,6 +100,10 @@ When you need to store something, work through these questions in order:
 
 **Reuse it as-is** when an existing record already means what you mean. A post is a post, a follow is a follow. Before you define anything, search for existing Lexicons (for example, on [Lexicon Garden](https://lexicon.garden)). It's common to find that someone has already defined what you need.
 
+This isn't limited to posts and follows. [Smoke Signal](https://smokesignal.events/) and [atmo.rsvp](https://atmo.rsvp/) are separate event apps, but both use the community-maintained [`community.lexicon.calendar`](https://lexicon.garden/lexicon/did:plc:mtr7qrqtcyseedx3jyr5o7db/community.lexicon.calendar.event) Lexicons, so people can RSVP to the same event from either one. The schedule on our [Off Protocol](/off-protocol) page reads those same records, which made it a small widget instead of a new event system.
+
+<GuidelinesCalendarDiagram />
+
 **Extend it** when it's the same thing, but you need a bit more data. Lexicons are designed to be [extended without being forked](/guides/lexicon-style-guide#lexicon-evolution):
 
 - **Open unions** let you add your own types to a field that's already designed to take them, like an embed on a post, or a feature in rich text.
@@ -106,6 +114,10 @@ When you need to store something, work through these questions in order:
 The sidecar is often the right answer for "X, but with one extra feature." A cycling app can share rides as ordinary posts, so that friends in any app see them, and keep the stats in a sidecar only it needs to understand.
 
 **Define your own** when you have a genuinely new kind of thing: a review, a recording, a ride, a recipe. This is where most interesting new apps live, and it's what Lexicons are for. Even then, build on what's around it: use atproto identities, start from existing follows, and reference existing records with `com.atproto.repo.strongRef` rather than copying them.
+
+[Tangled](https://tangled.org/), a code forge, is a good example: repositories, issues, and pull requests are its own record types, but people sign in with the identity they already have. Private repositories don't need a separate account system either. They can go in a [Space](/guides/spaces), where only members can read them.
+
+<GuidelinesForgeDiagram />
 
 Whichever branch you're on, two habits keep the network healthy:
 
