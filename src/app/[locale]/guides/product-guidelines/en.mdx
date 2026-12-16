@@ -14,7 +14,7 @@ export const header = {
   description: 'What a polished atproto app looks like, and the patterns that get you there',
 }
 
-The rest of these docs cover how to build an atproto app. This page is about *what to build*. These guidelines are opinionated, based on what we've seen work, and not requirements.
+The rest of these docs cover broadly how to build an atproto app. This page is about best practices, narrowly scoped. These guidelines are opinionated, based on what we've seen work, and not requirements.
 
 The short version: **you are not starting from zero.** Every atproto app launches into a network that already has people, relationships, and content in it. The best apps lean into that, whether they're built around posts or something else entirely, like a code forge or an events calendar.
 
@@ -22,18 +22,14 @@ The short version: **you are not starting from zero.** Every atproto app launche
 
 Your sign-in screen is the first thing people see, so it's worth getting right. It is also likely to be the first introduction to the wider Atmosphere for many people. Don't feel like you need to explain all of the concepts embedded in a decentralized network, use the affordances that the protocol provides though.
 
-- **DO use [OAuth](/guides/auth)**. OAuth is the best, most secure way to get people to sign into the Atmosphere.
+- **DO use [OAuth](/guides/auth)**. OAuth is the best, most secure way to get people to sign into the Atmosphere. Request specific [permissions](/guides/permission-requests) through a [permission set](/guides/permission-sets), not `transition:generic`.
 - **DO ask for a handle**. Handles are a familiar construct for most people - even if they don't know all of the underlying details of how DIDs work. Consider including a typeahead library that will help them find their handle. TK include a few libraries here.
+- **DO support all DID methods**. Don't only develop for `did:plc`, or for the [reference PDS](https://github.com/bluesky-social/pds). Test your login with multiple account types.
 - **DO NOT ask for app passwords**. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for [CLI scripts](/guides/bot-tutorial).
 - **DO NOT ask for a PDS host or platform provider**. Not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the [typeahead search](https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead?q=atproto.com&limit=1) do its work and sort out those backend details.
 
 - **Show handles, not DIDs.** DIDs are for your database. People are `@alice.example.com`. Handles can change, so store DIDs and resolve handles for display.
 - **Make sign-out real.** Sign-out should revoke the session, and it should be easy to find.
-
-## Permissions
-
-- **Ask for what you use.** Request specific [permissions](/guides/permission-requests) through a [permission set](/guides/permission-sets), not `transition:generic`.
-- **Ask when you need it.** Start with the minimum, and use [progressive scope requests](/guides/oauth-patterns#progressive-scope-requests) when someone reaches a feature that needs more.
 
 ## Start with a full room
 
@@ -41,9 +37,7 @@ Your users already have a social graph, profiles, and content. Don't open to an 
 
 - **Reuse the [social graph](/guides/social-graph).** Start from the follows people already have.
 - **Backfill before launch,** so your first users see a living app. See [Backfilling](/guides/backfilling).
-- **Reuse profiles.** Show existing avatars and bios, and treat app-specific fields as additions.
-
-## Building an alternative to a big app
+- **Reuse existing profile information when available,** then allow folks to customize for your modality.
 
 We see a lot of projects that set out to be "X, but on atproto," and we love that impulse. Just remember that the network already has the hardest part, which is the people.
 
@@ -51,7 +45,7 @@ We see a lot of projects that set out to be "X, but on atproto," and we love tha
 
 **If your app speaks the same Lexicons as the app you're replacing, your users don't have to leave anything behind.** Their posts and followers come with them, and they can keep talking to people who never switch.
 
-## Start from a topic, not a timeline
+## Build for a function, not a timeline
 
 The most compelling apps we've seen pick a domain and find the slice of the network that's about it. They feel purpose-built, but they're full of real people from day one.
 
@@ -116,22 +110,15 @@ Interoperability is what makes an atproto app different from one that only uses 
 
 - **Write valid records.** Validate against the Lexicon before you write.
 - **Design for evolution.** Follow the [Lexicon style guide](/guides/lexicon-style-guide), with optional fields and open unions.
-- **Give every record a URL.** Someone who finds your record in another app should be able to open it in yours.
 
 Treat your Lexicons as a public API. The apps that do become the foundation that others build on.
-
-## Moderation
-
-- **Subscribe to [labelers](/guides/labels),** and let users choose their own.
-- **Honor self-labels,** especially `!no-unauthenticated`, which hides content from logged-out users.
-- **Respect blocks** made in other apps.
-- **Plan for reports** before you launch. See [Moderation](/guides/moderation).
 
 ## Polish
 
 - **Link previews.** Give every shareable page good Open Graph tags and images.
 - **Optimistic updates.** Writes take a moment to come back through the network, so update the UI immediately.
 - **Accessibility.** Alt text (and a prompt to write it), keyboard navigation, and readable contrast in light and dark modes.
+- **Plan for moderation reports** before you launch. See [Moderation](/guides/moderation).
 
 ## Review your app with an AI agent
 
