@@ -5,18 +5,21 @@ import clsx from 'clsx'
 
 // The agent fetches the guidelines from the published page, so the prompt only
 // has to say how to review and what to report.
-const PROMPT = `Review this app against the AT Protocol (atproto) product guidelines at https://atproto.com/guides/product-guidelines. Fetch that page and treat each recommendation on it as a checklist item. If you can't fetch it, stop and tell me.
+const PROMPT = `Review this app against the AT Protocol (atproto) product guidelines at https://atproto.com/guides/product-guidelines. Fetch that page and read its full text, not a summary. If you can't, stop and tell me.
 
 How to review:
 1. Read the code first. Work out what the app does, which Lexicons it reads and writes, and which atproto features it uses.
-2. Check the app against every guideline. Skip the ones that don't apply, and say why.
-3. Base each finding on evidence, with file and line references. If you can't verify something from the code, such as a moderation process or how a screen looks, list it as a question for me. Don't guess.
-4. The guidelines are opinions, not protocol requirements. If the app departs from one for a good reason, say so and don't count it as a problem.
-5. Don't change any code yet.
+2. Build a checklist from every section of the page. The bullets and the advice in the paragraphs both count, including anything the page says to avoid. The apps it names are examples, not requirements.
+3. Check the app against every item. Judge it by what it's for: a code forge or an events calendar doesn't need a feed or a follow graph. Skip items that don't apply, and say why.
+4. For each record type the app writes, work through the page's "Reuse, extend, or define" questions in order. Search https://lexicon.garden for existing Lexicons before you decide that a custom one is justified.
+5. Follow the page's links to other guides when you need detail to judge an item or suggest a fix.
+6. Base each finding on evidence, with file and line references. If you can't verify something from the code, such as whether sign-in was tested with different account types or who handles moderation reports, list it as a question for me. Don't guess.
+7. The guidelines are opinions, not protocol requirements. If the app departs from one for a good reason, say so and don't count it as a problem.
+8. Don't change any code yet.
 
 Report:
 1. A short summary: what the app does well, and the most important thing to improve.
-2. Findings, most important to users first. For each one: the guideline, what the app does now with file and line references, and a specific suggested fix.
+2. Findings, most important to users first. For each one: the guideline and its section, what the app does now with file and line references, and a specific suggested fix.
 3. Questions for me about anything you couldn't verify.
 4. Guidelines you skipped, with a short reason for each.
 

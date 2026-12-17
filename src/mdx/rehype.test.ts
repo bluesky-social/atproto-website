@@ -39,34 +39,3 @@ describe('rehypeShiki line highlighting', () => {
     expect(out).not.toContain('code-line-highlight')
   })
 })
-
-describe('do / do not list items', () => {
-  async function render(src: string) {
-    return String(
-      await compile(src, { remarkPlugins, rehypePlugins, jsx: true }),
-    )
-  }
-
-  it('marks items whose bold lead starts with DO or DO NOT', async () => {
-    const out = await render(
-      '- **DO use [OAuth](/guides/auth)**. Yes.\n- **DO NOT ask for app passwords**. No.\n',
-    )
-    expect(out.match(/data-guideline="[^"]+"/g)).toEqual([
-      'data-guideline="do"',
-      'data-guideline="do-not"',
-    ])
-  })
-
-  // A blank line anywhere in a list makes Markdown wrap every item in a <p>.
-  it('marks items in a loose list', async () => {
-    const out = await render('- **DO this**. Yes.\n\n- **DO NOT that**. No.\n')
-    expect(out.match(/data-guideline=/g)).toHaveLength(2)
-  })
-
-  it('leaves other items alone', async () => {
-    const out = await render(
-      '- **Do this.** Lowercase.\n- DO without bold\n- **DOCUMENT it.**\n- Text, then **DO this**\n',
-    )
-    expect(out).not.toContain('data-guideline')
-  })
-})

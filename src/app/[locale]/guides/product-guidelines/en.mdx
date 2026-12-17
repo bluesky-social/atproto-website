@@ -20,24 +20,22 @@ The short version: **you are not starting from zero.** Every atproto app launche
 
 ## Sign-in
 
-Your sign-in screen is the first thing people see, so it's worth getting right. It is also likely to be the first introduction to the wider Atmosphere for many people. Don't feel like you need to explain all of the concepts embedded in a decentralized network, use the affordances that the protocol provides though.
+Your sign-in screen is the first thing people see, so it's worth getting right. It is also likely to be the first introduction to the wider Atmosphere for many people. Don't feel like you need to explain all of the concepts embedded in a decentralized network, though. Use the affordances that the protocol provides.
 
-- **DO use [OAuth](/guides/auth)**. OAuth is the best, most secure way to get people to sign into the Atmosphere. Request specific [permissions](/guides/permission-requests) through a [permission set](/guides/permission-sets), not `transition:generic`.
-- **DO ask for a handle**. Handles are a familiar construct for most people - even if they don't know all of the underlying details of how DIDs work. Consider including a typeahead library that will help them find their handle. TK include a few libraries here.
-- **DO support all DID methods**. Don't only develop for `did:plc`, or for the [reference PDS](https://github.com/bluesky-social/pds). Test your login with multiple account types.
-- **DO NOT ask for app passwords**. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for [CLI scripts](/guides/bot-tutorial).
-- **DO NOT ask for a PDS host or platform provider**. Not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the [typeahead search](https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead?q=atproto.com&limit=1) do its work and sort out those backend details.
-
-- **Show handles, not DIDs.** DIDs are for your database. People are `@alice.example.com`. Handles can change, so store DIDs and resolve handles for display.
+- **Use [OAuth](/guides/auth), not app passwords.** OAuth is the best, most secure way to get people to sign in to the Atmosphere. Request specific [permissions](/guides/permission-requests) through a [permission set](/guides/permission-sets), not `transition:generic`. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for [CLI scripts](/guides/bot-tutorial).
+- **Ask for a handle, never a DID.** Handles are a familiar construct for most people, and no one should have to know the underlying details of how DIDs work. Use [typeahead search](https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead?q=atproto.com&limit=1) with libraries like [seek](https://github.com/jazware/marco/tree/8cec12b8e1dcf7ea2620db9eb221e54b3fd3cf6e#seek), [typeahead](https://tangled.org/zzstoatzz.io/typeahead), or [tern](https://tangled.org/jola.dev/tern) to help people find their handle. Also, not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the typeahead library handle it.
+- **Resolve and show handles, not DIDs.** DIDs are for your database. People are `@alice.example.com`. Handles can change, so store DIDs and resolve handles for display.
+- **Support all DID methods.** Don't only develop for `did:plc`, or for the [reference PDS](https://github.com/bluesky-social/pds). Be sure to [include `did:web`](https://atproto-website-preview.jimray.workers.dev/llms.txt). Test your login with multiple account types.
 - **Make sign-out real.** Sign-out should revoke the session, and it should be easy to find.
 
 ## Start with a full room
 
-Your users already have a social graph, profiles, and content. Don't open to an empty feed.
+Most of your users already have a social graph, profiles, and content, especially if they are coming from an app like Bluesky. This helps solve the cold start problem immediately.
 
 - **Reuse the [social graph](/guides/social-graph).** Start from the follows people already have.
-- **Backfill before launch,** so your first users see a living app. See [Backfilling](/guides/backfilling).
+- **Backfill before launch,** so your first users see a living app and aren't waiting for new content to populate. See the [backfilling](/guides/backfilling) guide for more.
 - **Reuse existing profile information when available,** then allow folks to customize for your modality.
+- **However, don't just port over everyone's social graph.** People contain multitudes and exist in different contexts. Just because someone follows one group of people in one app doesn't mean they automatically want to follow the same people in another. Make it easy and opt-in for people to find their communities.
 
 We see a lot of projects that set out to be "X, but on atproto," and we love that impulse. Just remember that the network already has the hardest part, which is the people.
 

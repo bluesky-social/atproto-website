@@ -74,26 +74,6 @@ function rehypeShiki() {
   }
 }
 
-// Marks list items that open with a bold "DO ..." or "DO NOT ..." so that
-// tailwind.css can swap their bullets for a green check or a red x.
-function rehypeGuidelineItems() {
-  let firstChild = (node) =>
-    node?.children?.find((c) => c.type !== 'text' || c.value.trim())
-
-  return (tree) => {
-    visit(tree, 'element', (node) => {
-      if (node.tagName !== 'li') return
-
-      let lead = firstChild(node)
-      if (lead?.tagName === 'p') lead = firstChild(lead)
-      if (lead?.tagName !== 'strong') return
-
-      let match = toString(lead).match(/^DO( NOT)?\s/)
-      if (match) node.properties.dataGuideline = match[1] ? 'do-not' : 'do'
-    })
-  }
-}
-
 function rehypeSlugify() {
   return (tree) => {
     let slugify = slugifyWithCounter()
@@ -185,7 +165,6 @@ export const rehypePlugins = [
   rehypeParseCodeBlocks,
   rehypeShiki,
   rehypeSlugify,
-  rehypeGuidelineItems,
   [
     rehypeAddMDXExports,
     (tree) => ({
