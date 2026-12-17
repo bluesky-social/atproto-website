@@ -1,0 +1,126 @@
+import { GuidelinesSiloDiagram } from './GuidelinesSiloDiagram'
+import { GuidelinesCuratedDiagram } from './GuidelinesCuratedDiagram'
+import { GuidelinesTopicalDiagram } from './GuidelinesTopicalDiagram'
+import { GuidelinesCommentsDiagram } from './GuidelinesCommentsDiagram'
+import { GuidelinesLexiconDecisionDiagram } from './GuidelinesLexiconDecisionDiagram'
+import { GuidelinesSidecarDiagram } from './GuidelinesSidecarDiagram'
+import { GuidelinesUnknownContentDiagram } from './GuidelinesUnknownContentDiagram'
+import { GuidelinesCalendarDiagram } from './GuidelinesCalendarDiagram'
+import { GuidelinesForgeDiagram } from './GuidelinesForgeDiagram'
+import { ReviewPrompt } from './ReviewPrompt'
+
+export const header = {
+  title: 'Product Guidelines',
+  description: 'What a polished atproto app looks like, and the patterns that get you there',
+}
+
+The rest of these docs cover broadly how to build an atproto app. This page is about best practices, narrowly scoped. These guidelines are opinionated, based on what we've seen work, and not requirements.
+
+The short version: **you are not starting from zero.** Every atproto app launches into a network that already has people, relationships, and content in it. The best apps lean into that, whether they're built around posts or something else entirely, like a code forge or an events calendar.
+
+## Sign-in
+
+Your sign-in screen is the first thing people see, so it's worth getting right. It is also likely to be the first introduction to the wider Atmosphere for many people. Don't feel like you need to explain all of the concepts embedded in a decentralized network, though. Use the affordances that the protocol provides.
+
+- **Use [OAuth](/guides/auth), not app passwords.** OAuth is the best, most secure way to get people to sign in to the Atmosphere. App passwords are too broadly scoped, hard to explain, and difficult for people to set up. Leave those for [CLI scripts](/guides/bot-tutorial).
+- **Use permission sets for your OAuth scopes**. Request specific [permissions](/guides/permission-requests) through a [permission set](/guides/permission-sets), not `transition:generic`. Where possible, use a single permission set per namespace, which will help the permissions you are requesting more legible to everyday people.
+- **Ask for a handle, never a DID.** Handles are a familiar construct for most people, and no one should have to know the underlying details of how DIDs work. Use [typeahead search](https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead?q=atproto.com&limit=1) with libraries like [seek](https://github.com/jazware/marco/tree/8cec12b8e1dcf7ea2620db9eb221e54b3fd3cf6e#seek), [typeahead](https://tangled.org/zzstoatzz.io/typeahead), or [tern](https://tangled.org/jola.dev/tern) to help people find their handle. Also, not everyone will know where their PDS is hosted, even if they've gone through the process of migrating. Let the typeahead library handle it.
+- **Resolve and show handles, not DIDs.** DIDs are for your database. People are `@alice.example.com`. Handles can change, so store DIDs and resolve handles for display.
+- **Support all DID methods.** Don't only develop for `did:plc`, or for the [reference PDS](https://github.com/bluesky-social/pds). Be sure to [include `did:web`](https://atproto.com/specs/did#blessed-did-methods). Test your login with multiple account types.
+- **Make sign-out real.** Sign-out should revoke the session, and it should be easy to find.
+
+## Start with a full room
+
+Most of your users already have a social graph, profiles, and content, especially if they are coming from an app like Bluesky. This helps solve the cold start problem immediately.
+
+- **Reuse the [social graph](/guides/social-graph).** Start from the follows people already have.
+- **However, don't just port over everyone's social graph.** People contain multitudes and exist in different contexts. Just because someone follows one group of people in one app doesn't mean they automatically want to follow the same people in another. Make it easy and opt-in for people to find their communities.
+- **Backfill before launch,** so your first users see a living app and aren't waiting for new content to populate. See the [backfilling](/guides/backfilling) guide for more.
+- **Reuse existing profile information when available,** then allow folks to customize for your modality.
+
+We see a lot of projects that set out to be "X, but on atproto," and we love that impulse. Just remember that the network already has the hardest part, which is the people.
+
+<GuidelinesSiloDiagram />
+
+**If your app speaks the same Lexicons as the app you're replacing, your users don't have to leave anything behind.** Their posts and followers come with them, and they can keep talking to people who never switch.
+
+## Build for a function, not a timeline
+
+The most compelling apps we've seen pick a domain and find the slice of the network that's about it. They feel purpose-built, but they're full of real people from day one.
+
+In the sketches below, <span className="text-[#1971c2] dark:text-[#74c0fc]">blue</span> is data already on the network, <span className="text-[#9c36b5] dark:text-[#e599f7]">purple</span> is your app's own Lexicons, and <span className="text-[#2f9e44] dark:text-[#8ce99a]">green</span> is a choice you curate.
+
+### Feature the people who are already here
+
+A film review app stores reviews in its own Lexicon, but plenty of great reviewers are already posting on the network. Curate a list of them, and show their posts alongside your reviews.
+
+<GuidelinesCuratedDiagram />
+
+### Filter the network to a topic
+
+A sports app can filter posts down to one team, using known accounts, hashtags, and keywords, and show them next to its own scores and schedules. The filtering is the product. A general-purpose app can't know which posts are about tonight's game.
+
+<GuidelinesTopicalDiagram />
+
+### Bring the conversation to your content
+
+Share your content as a post, and show the replies back in your app. Publishing tools built on [Standard.site](https://standard.site/) often handle comments this way, and so does this site's [blog](/blog). There's no comment system to build or seed, because readers reply from whatever app they already use.
+
+<GuidelinesCommentsDiagram />
+
+### Compete on the experience
+
+None of these apps feels like a clone, because most of what people experience isn't in the schema. It's in the interface, ranking and [feeds](/guides/feeds), moderation and community norms, and features on top, like reviews, stickers, or [web tiles](https://webtil.es/).
+
+## Reuse, extend, or define
+
+When you need to store something, work through these questions in order:
+
+<GuidelinesLexiconDecisionDiagram />
+
+**Reuse it as-is** when an existing record already means what you mean. Search [Lexicon Garden](https://lexicon.garden) first. For example, [Smoke Signal](https://smokesignal.events/) and [atmo.rsvp](https://atmo.rsvp/) both use the community-maintained [`community.lexicon.calendar`](https://lexicon.garden/lexicon/did:plc:mtr7qrqtcyseedx3jyr5o7db/community.lexicon.calendar.event) Lexicons, so people can RSVP to the same event from either app, and our [Off Protocol](/off-protocol) schedule reads the same records.
+
+<GuidelinesCalendarDiagram />
+
+**Extend it** when it's the same thing with extra data. Lexicons are designed to be [extended without being forked](/guides/lexicon-style-guide#lexicon-evolution). You can add your own types to open unions, like embeds, or write a *sidecar record* under the same record key in a collection you own. Other apps keep reading the original, and your app reads both.
+
+<GuidelinesSidecarDiagram />
+
+**Define your own** for a genuinely new kind of thing, like a review, a ride, or a recipe. Most interesting new apps live here. [Tangled](https://tangled.org/), a code forge, defines its own repositories, issues, and pull requests, but people sign in with the identity they already have, and private repositories go in a [Space](/guides/spaces).
+
+<GuidelinesForgeDiagram />
+
+Whichever you choose, write only into namespaces you control, and don't define a second schema for something that already exists. If your records really do mean something different ("our posts are long-form and versioned"), a parallel schema is fine. Publish it, and make it easy for other apps to read.
+
+## Interoperability
+
+Interoperability is what makes an atproto app different from one that only uses atproto for login.
+
+### Reading other apps' data
+
+- **Expect the unknown.** Ignore fields you don't recognize, and show a fallback for types you don't know in open unions. Skip malformed records rather than breaking the view around them.
+
+<GuidelinesUnknownContentDiagram />
+
+- **Follow edits and deletes** promptly. See [Accounts and deletions](/guides/account-lifecycle).
+- **Link to records, not copies.** Reference other people's content by AT URI, so it stays attributed and up to date.
+
+### Writing data other apps can use
+
+- **Write valid records.** Validate against the Lexicon before you write.
+- **Design for evolution.** Follow the [Lexicon style guide](/guides/lexicon-style-guide), with optional fields and open unions.
+
+Treat your Lexicons as a public API. The apps that do become the foundation that others build on.
+
+## Polish
+
+- **Link previews.** Give every shareable page good Open Graph tags and images.
+- **Optimistic updates.** Writes take a moment to come back through the network, so update the UI immediately.
+- **Accessibility.** Alt text (and a prompt to write it), keyboard navigation, and readable contrast in light and dark modes.
+- **Plan for moderation reports** before you launch. See [Moderation](/guides/moderation).
+
+## Review your app with an AI agent
+
+If you're building with an AI agent, this prompt runs a pre-release review against these guidelines.
+
+<ReviewPrompt />

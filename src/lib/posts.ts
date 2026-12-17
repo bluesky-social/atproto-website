@@ -9,6 +9,13 @@ export interface BlogPost {
 
 export const posts: BlogPost[] = [
   {
+    slug: 'product-guidelines',
+    title: 'Product Guidelines for Building on the Protocol',
+    description: 'There’s more to building an app than just specs and conformance tests, Atmospheric apps exist as part of a network. We’ve created an opinionated guide to help your apps be their best.',
+    date: 'December 17, 2026',
+    author: 'Jim Ray',
+  },
+  {
     slug: 'post-quantum-atproto',
     title: 'Post-Quantum Atproto',
     description: 'Recent news puts elliptic curve cryptography in question. Here is where atproto stands, and how we plan to move to post-quantum algorithms.',

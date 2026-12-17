@@ -58,7 +58,9 @@ function ClipboardIcon(props: React.ComponentPropsWithoutRef<'svg'>) {
   )
 }
 
-function CopyButton({ code }: { code: string }) {
+// With a custom `label` the button is always visible, and sits in the block's
+// title bar (so the fence needs a `title`) to stay clear of scrolling text.
+function CopyButton({ code, label }: { code: string; label?: string }) {
   let [copyCount, setCopyCount] = useState(0)
   let copied = copyCount > 0
 
@@ -75,7 +77,10 @@ function CopyButton({ code }: { code: string }) {
     <button
       type="button"
       className={clsx(
-        'group/button absolute right-4 top-3.5 overflow-hidden rounded-full py-1 pl-2 pr-3 text-2xs font-medium opacity-0 backdrop-blur transition focus:opacity-100 group-hover:opacity-100',
+        'group/button absolute right-4 overflow-hidden rounded-full py-1 pl-2 pr-3 text-2xs font-medium backdrop-blur transition',
+        label
+          ? '-top-[2.375rem]'
+          : 'top-3.5 opacity-0 focus:opacity-100 group-hover:opacity-100',
         copied
           ? 'bg-blue-400/10 ring-1 ring-inset ring-blue-400/20'
           : 'bg-white/5 hover:bg-white/7.5 dark:bg-white/2.5 dark:hover:bg-white/5',
@@ -89,12 +94,13 @@ function CopyButton({ code }: { code: string }) {
       <span
         aria-hidden={copied}
         className={clsx(
-          'pointer-events-none flex items-center gap-0.5 text-slate-400 transition duration-300',
+          'pointer-events-none flex items-center gap-0.5 transition duration-300',
+          label ? 'text-white' : 'text-slate-400',
           copied && '-translate-y-1.5 opacity-0',
         )}
       >
         <ClipboardIcon className="h-5 w-5 fill-slate-500/20 stroke-slate-500 transition-colors group-hover/button:stroke-slate-400" />
-        Copy
+        {label ?? 'Copy'}
       </span>
       <span
         aria-hidden={!copied}
@@ -136,11 +142,13 @@ function CodePanel({
   tag,
   label,
   code,
+  copyLabel,
 }: {
   children: React.ReactNode
   tag?: string
   label?: string
   code?: string
+  copyLabel?: string
 }) {
   let child =
     Array.isArray(children) && children.length === 1 ? children[0] : children
@@ -167,7 +175,7 @@ function CodePanel({
         >
           {children}
         </pre>
-        <CopyButton code={code} />
+        <CopyButton code={code} label={copyLabel} />
       </div>
     </div>
   )
