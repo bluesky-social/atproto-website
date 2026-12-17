@@ -9,7 +9,7 @@ export interface BlogPost {
 
 export const posts: BlogPost[] = [
   {
-    slug: 'product-guidelines-for-building-on-the-protocol',
+    slug: 'product-guidelines',
     title: 'Product Guidelines for Building on the Protocol',
     description: 'There’s more to building an app than just specs and conformance tests, Atmospheric apps exist as part of a network. We’ve created an opinionated guide to help your apps be their best.',
     date: 'December 17, 2026',
