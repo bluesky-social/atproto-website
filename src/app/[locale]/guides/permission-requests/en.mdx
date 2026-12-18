@@ -122,10 +122,10 @@ OAuth client software is identified by a globally unique `client_id`. Distinct v
 
 - it must be a well-formed URL, following the W3C URL specification
 - the schema must be `https://`, and there must not be a port number included. Note that there is a [special exception](/specs/oauth#localhost-client-development) for `http://localhost` `client_id` values for development.
-- the path does not need to include `oauth-client-metadata.json`, but it is helpful convention.
+- it should be served at `/oauth-client-metadata.json` on the root of your hostname. Other paths are valid, but see the note below.
 
 <Note>
-If you have been using `client-metadata.json` rather than `oauth-client-metadata.json`, you can make this change to have your domain display on the auth flow page, rather than a URL string.
+Use `https://<your-host>/oauth-client-metadata.json` as your `client_id`. The path must be at the root, and the URL must have no port and no query string. When the `client_id` has this form, the authorization screen shows your domain. When it has a different form (for example `/client-metadata.json` or `/oauth/oauth-client-metadata.json`), the screen shows the full URL.
 </Note>
 
 <Container>
