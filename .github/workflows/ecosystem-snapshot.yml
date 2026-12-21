@@ -1,0 +1,54 @@
+# Publishes the /ecosystem stats snapshot to R2 once a day. The page fetches it
+# at runtime, so this never commits to the repo or triggers a site deploy.
+# Setup and overview: docs/ecosystem-stats.md.
+name: Ecosystem snapshot
+
+on:
+  schedule:
+    - cron: '30 6 * * *' # daily, 06:30 UTC
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Rebuild the full history (scans ~400 GB)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ecosystem-snapshot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # for GCP workload identity federation
+
+jobs:
+  publish:
+    # Only the canonical repo has the secrets; skip on forks.
+    if: github.repository == 'bluesky-social/atproto-website'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - run: node scripts/ecosystem-snapshot.mjs ${{ inputs.full && '--full' || '' }}
+        env:
+          ECOSYSTEM_EVENTS_TABLE: ${{ secrets.ECOSYSTEM_EVENTS_TABLE }}
+          ECOSYSTEM_BQ_PROJECT: ${{ vars.ECOSYSTEM_BQ_PROJECT }}
+          ECOSYSTEM_DEFAULT_THRESHOLD: ${{ vars.ECOSYSTEM_DEFAULT_THRESHOLD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_BASE: ${{ vars.R2_PUBLIC_BASE }}
