@@ -195,85 +195,6 @@ export function LineChart({
   )
 }
 
-/** A single-series column chart: ≤24px columns, 4px rounded tops, per-column hover. */
-export function ColumnChart({
-  data,
-  label,
-  unit,
-  height = 200,
-  dateLabel = 'Week ending',
-}: {
-  data: Point[]
-  label: string
-  unit: string
-  height?: number
-  dateLabel?: string
-}) {
-  const { ref, i, setI, track } = useHover<SVGSVGElement>()
-  const n = data.length
-  const { top, ticks } = niceTicks(Math.max(...data.map((d) => d.value), 0))
-  const plotW = W - PAD.left - PAD.right
-  const band = n ? plotW / n : plotW
-  const barW = Math.min(24, Math.max(2, band - 2)) // 2px surface gap between neighbors
-  const cx = (idx: number) => PAD.left + band * idx + band / 2
-  const y = (v: number) => PAD.top + (1 - v / top) * (height - PAD.top - PAD.bottom)
-  const r = Math.min(4, barW / 2)
-  const bar = (idx: number, v: number) => {
-    const x0 = cx(idx) - barW / 2
-    const y0 = y(v)
-    const base = y(0)
-    const rr = Math.min(r, base - y0)
-    return `M${x0},${base}V${y0 + rr}Q${x0},${y0} ${x0 + rr},${y0}H${x0 + barW - rr}Q${x0 + barW},${y0} ${x0 + barW},${y0 + rr}V${base}Z`
-  }
-  const hovered = i === null ? null : data[i]
-
-  return (
-    <figure className={clsx('not-prose relative', VIZ_VARS)}>
-      <svg
-        ref={ref}
-        viewBox={`0 0 ${W} ${height}`}
-        className="h-auto w-full touch-none"
-        role="img"
-        aria-label={label}
-        onPointerMove={track(n, 'band')}
-        onPointerLeave={() => setI(null)}
-      >
-        <Axes ticks={ticks} y={y} labels={edgeLabels(data, cx)} />
-        {data.map((d, idx) => (
-          <path
-            key={d.date}
-            d={bar(idx, d.value)}
-            fill="var(--series)"
-            fillOpacity={i === null || i === idx ? 1 : 0.45}
-          />
-        ))}
-      </svg>
-      {hovered && i !== null && (
-        <Tooltip x={cx(i)} date={`Week ending ${formatDate(hovered.date)}`} value={hovered.value} unit={unit} />
-      )}
-      <DataTable data={data} unit={unit} dateLabel={dateLabel} />
-    </figure>
-  )
-}
-
-/** A tiny trend line: de-emphasized, with the latest point in the accent. */
-export function Sparkline({ values, className }: { values: number[]; className?: string }) {
-  const w = 120
-  const h = 32
-  const lo = Math.min(...values)
-  const hi = Math.max(...values)
-  const x = (i: number) => 4 + (i / Math.max(1, values.length - 1)) * (w - 8)
-  const y = (v: number) => 4 + (1 - (v - lo) / (hi - lo || 1)) * (h - 8)
-  const d = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')
-  const last = values.length - 1
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className={clsx('h-8 w-[120px]', VIZ_VARS, className)} aria-hidden="true">
-      <path d={d} fill="none" stroke="currentColor" className="text-zinc-300 dark:text-zinc-600" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-      {last >= 0 && <circle cx={x(last)} cy={y(values[last])} r={4} fill="var(--series)" stroke="var(--surface)" strokeWidth={2} />}
-    </svg>
-  )
-}
-
 /** Signed percentage change between two values, as text plus an arrow. */
 export function Delta({ from, to, period }: { from: number; to: number; period: string }) {
   if (!from) return null
@@ -290,34 +211,5 @@ export function Delta({ from, to, period }: { from: number; to: number; period: 
       {up ? '+' : '−'}
       {Math.abs(pct).toFixed(0)}% <span className="font-normal text-zinc-500 dark:text-zinc-400">{period}</span>
     </span>
-  )
-}
-
-/** Stat tile: label, value, optional delta, optional sparkline. */
-export function StatTile({
-  label,
-  series,
-  compareWeeksAgo = 12,
-  note,
-}: {
-  label: string
-  series: Point[]
-  compareWeeksAgo?: number
-  note?: string
-}) {
-  const last = series[series.length - 1]?.value ?? 0
-  const prev = series[series.length - 1 - compareWeeksAgo]?.value ?? 0
-  return (
-    <div className="rounded-2xl p-4 ring-1 ring-zinc-900/10 dark:ring-white/10">
-      <div className="text-sm text-zinc-600 dark:text-zinc-400">{label}</div>
-      <div className="mt-1 flex items-end justify-between gap-2">
-        <div className="text-2xl font-semibold text-zinc-900 dark:text-white">{formatCompact(last)}</div>
-        <Sparkline values={series.slice(-12).map((p) => p.value)} />
-      </div>
-      <div className="mt-1">
-        <Delta from={prev} to={last} period={`vs ${compareWeeksAgo} weeks ago`} />
-      </div>
-      {note && <div className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{note}</div>}
-    </div>
   )
 }

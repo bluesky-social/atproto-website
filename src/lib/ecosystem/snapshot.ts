@@ -1,10 +1,11 @@
 /**
  * The ecosystem stats snapshot: the one JSON document the scheduled stats job
- * writes (to R2) and the /ecosystem page reads.
+ * (scripts/ecosystem-snapshot.mjs) writes to R2 and the /ecosystem page reads.
+ * See docs/ecosystem-stats.md.
  *
- * Privacy contract: per-app numbers only ever appear as a band label
- * (`AccountsBand`), computed by the job. Raw per-app counts never leave the
- * pipeline, so they can't leak through this file.
+ * Privacy contract: nothing here identifies an app or gives one app's usage.
+ * Every number is an aggregate across apps, and active-app counts use a short,
+ * capped list of thresholds (see `activeApps`).
  */
 
 /** One point in a time series. `date` is the last day of the period (UTC). */
@@ -13,58 +14,39 @@ export interface Point {
   value: number
 }
 
-export const ACCOUNTS_BANDS = ['10–100', '100–1K', '1K–10K', '10K–100K', '100K+'] as const
-export type AccountsBand = (typeof ACCOUNTS_BANDS)[number]
-
-export interface AppSummary {
-  /** Stable id: the app's registrable domain, e.g. `example.com`. */
-  id: string
-  name: string
-  url: string
-  /** Path or URL to a square icon. Optional; the page falls back to initials. */
-  icon?: string
-  category: string
-  description: string
-  /** First day the app crossed the activity threshold. */
-  firstSeen: string // YYYY-MM-DD
+/** A period's counts at each of a list of thresholds (aligned by index). */
+export interface ThresholdPoint {
+  date: string // YYYY-MM-DD, the last day of the period
+  values: number[]
 }
 
-export interface TrendingApp extends AppSummary {
-  /** Weekly active accounts, as a band. */
-  weeklyAccounts: AccountsBand
-  /** Weekly active accounts over the last 4 weeks ÷ the 4 weeks before. */
-  growth: number
-  /** 12 weekly points, normalized to 0–1, for the card sparkline only. */
-  trend: number[]
-}
+/** One threshold's series out of a list of `ThresholdPoint`s. */
+export const atThreshold = (points: ThresholdPoint[], index: number): Point[] =>
+  points.map((p) => ({ date: p.date, value: p.values[index] ?? 0 }))
 
 export interface EcosystemSnapshot {
   version: 1
   generatedAt: string // ISO 8601
-  /** True for the fixture used while designing the page. */
+  /** True only for the fixture used while designing the page. */
   mock?: boolean
-  /** Apps above the activity threshold (see methodology on the page). */
+  /** Registrable domains left out of every count (e.g. Bluesky's own app). */
+  excludedApps?: string[]
+  /**
+   * Active apps, counted at several activity thresholds so the page can let
+   * readers choose one. An app is active in a day or week if at least
+   * `thresholds[i]` distinct accounts signed in with it; `values[i]` is how
+   * many apps that was.
+   *
+   * The thresholds are a short, capped list on purpose: counts at arbitrary
+   * high thresholds would reveal the biggest apps' exact usage.
+   */
   activeApps: {
-    daily: Point[]
-    weekly: Point[]
+    thresholds: number[] // ascending
+    /** The threshold the page shows first. One of `thresholds`. */
+    defaultThreshold: number
+    daily: ThresholdPoint[]
+    weekly: ThresholdPoint[]
   }
-  /** Apps crossing the activity threshold for the first time, per week. */
-  newAppsWeekly: Point[]
-  /** Public network metrics, weekly, from the relay. */
-  network: {
-    pdsHosts: Point[]
-    /** Accounts hosted on PDSes not operated by Bluesky. */
-    independentAccounts: Point[]
-    /** Accounts that have published at least one Lexicon schema record. */
-    lexiconPublishers: Point[]
-  }
-  /** Long-form publishing, weekly. */
-  publishing: {
-    /** Standard.site document records on the network (cumulative). */
-    documents: Point[]
-    /** Clickthroughs to Standard.site documents from the Bluesky app. */
-    clickthroughs: Point[]
-  }
-  trending: TrendingApp[]
-  newApps: AppSummary[]
+  /** Distinct accounts that signed in with any app, per week. */
+  appAccountsWeekly: Point[]
 }

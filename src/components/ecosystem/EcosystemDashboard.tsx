@@ -2,17 +2,9 @@
 
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
-import type { AppSummary, EcosystemSnapshot, Point, TrendingApp } from '@/lib/ecosystem/snapshot'
+import { atThreshold, type EcosystemSnapshot, type Point } from '@/lib/ecosystem/snapshot'
 import fixture from '@/lib/ecosystem/fixture.json'
-import {
-  ColumnChart,
-  Delta,
-  LineChart,
-  Sparkline,
-  StatTile,
-  formatDate,
-  formatFull,
-} from './charts'
+import { Delta, LineChart, formatDate, formatFull } from './charts'
 
 // Where the stats job publishes the snapshot. When unset (local dev, design
 // work), the page renders the mock fixture instead, behind a visible notice.
@@ -105,8 +97,8 @@ export function MockDataNotice() {
       {(s) =>
         s.mock ? (
           <div className="not-prose my-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-900/10 dark:bg-amber-400/10 dark:text-amber-200 dark:ring-amber-400/20">
-            <strong className="font-semibold">Mock data.</strong> Every number and app on this page is
-            invented, for designing the layout. Nothing here reflects the real network.
+            <strong className="font-semibold">Mock data.</strong> Every number on this page is invented, for
+            designing the layout. Nothing here reflects the real network.
           </div>
         ) : null
       }
@@ -117,21 +109,62 @@ export function MockDataNotice() {
 type Grain = 'daily' | 'weekly'
 type Range = '90' | '365' | 'all'
 
+function ThresholdSlider({
+  thresholds,
+  index,
+  onChange,
+}: {
+  thresholds: number[]
+  index: number
+  onChange: (i: number) => void
+}) {
+  const label = (t: number) => `${formatFull(t)} account${t === 1 ? '' : 's'}`
+  return (
+    <div className="mt-6">
+      <label htmlFor="active-apps-threshold" className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="text-zinc-600 dark:text-zinc-400">Count an app once it has at least</span>
+        <span className="font-semibold text-zinc-900 dark:text-white">{label(thresholds[index])}</span>
+      </label>
+      <input
+        id="active-apps-threshold"
+        type="range"
+        min={0}
+        max={thresholds.length - 1}
+        step={1}
+        value={index}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-valuetext={`at least ${label(thresholds[index])}`}
+        className="mt-2 w-full accent-zinc-900 dark:accent-white"
+      />
+      <div aria-hidden className="mt-1 flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+        <span>{formatFull(thresholds[0])}</span>
+        <span>{formatFull(thresholds[thresholds.length - 1])}</span>
+      </div>
+    </div>
+  )
+}
+
 export function ActiveApps() {
   const [grain, setGrain] = useState<Grain>('weekly')
   const [range, setRange] = useState<Range>('365')
+  // Index into the snapshot's thresholds; null until the reader moves the slider.
+  const [picked, setPicked] = useState<number | null>(null)
   return (
     <WithSnapshot>
       {(s) => {
-        const weekly = s.activeApps.weekly
+        const { thresholds, defaultThreshold } = s.activeApps
+        const at = picked ?? Math.max(0, thresholds.indexOf(defaultThreshold))
+        const minAccounts = thresholds[at]
+        const weekly = atThreshold(s.activeApps.weekly, at)
         const latest = weekly[weekly.length - 1]
-        const source = grain === 'daily' ? s.activeApps.daily : weekly
+        const source = grain === 'daily' ? atThreshold(s.activeApps.daily, at) : weekly
         const perPoint = grain === 'daily' ? 1 : 7
         const visible = range === 'all' ? source : lastN(source, Math.ceil(Number(range) / perPoint))
         return (
           <div className="not-prose my-6">
             <div className="text-sm text-zinc-600 dark:text-zinc-400">
-              Weekly active apps · week ending {formatDate(latest.date)}
+              Weekly active Atmosphere apps with {formatFull(minAccounts)}+ account{minAccounts === 1 ? '' : 's'} · week
+              ending {formatDate(latest.date)}
             </div>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <div className="text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white">
@@ -139,6 +172,7 @@ export function ActiveApps() {
               </div>
               <Delta from={valueWeeksAgo(weekly, 52)} to={latest.value} period="vs a year ago" />
             </div>
+            <ThresholdSlider thresholds={thresholds} index={at} onChange={setPicked} />
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               <Segmented
                 label="Period"
@@ -163,9 +197,9 @@ export function ActiveApps() {
             <div className="mt-4">
               <LineChart
                 data={visible}
-                unit="active apps"
+                unit="active Atmosphere apps"
                 dateLabel={grain === 'daily' ? 'Day' : 'Week ending'}
-                label={`${grain === 'daily' ? 'Daily' : 'Weekly'} active apps, ${formatDate(visible[0].date)} to ${formatDate(visible[visible.length - 1].date)}`}
+                label={`${grain === 'daily' ? 'Daily' : 'Weekly'} active Atmosphere apps, ${formatDate(visible[0].date)} to ${formatDate(visible[visible.length - 1].date)}`}
               />
             </div>
           </div>
@@ -175,20 +209,31 @@ export function ActiveApps() {
   )
 }
 
-export function NewAppsChart() {
+export function AppAccounts() {
   return (
     <WithSnapshot>
       {(s) => {
-        const data = lastN(s.newAppsWeekly, 52)
-        const total = data.slice(-4).reduce((a, p) => a + p.value, 0)
+        const weekly = s.appAccountsWeekly
+        const latest = weekly[weekly.length - 1]
+        const visible = lastN(weekly, 52)
         return (
           <div className="not-prose my-6">
             <div className="text-sm text-zinc-600 dark:text-zinc-400">
-              <span className="font-semibold text-zinc-900 dark:text-white">{formatFull(total)}</span> new
-              apps in the last 4 weeks
+              Accounts using Atmosphere apps · week ending {formatDate(latest.date)}
             </div>
-            <div className="mt-3">
-              <ColumnChart data={data} unit="new apps" label="New apps each week, over the last year" />
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <div className="text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+                {formatFull(latest.value)}
+              </div>
+              <Delta from={valueWeeksAgo(weekly, 52)} to={latest.value} period="vs a year ago" />
+            </div>
+            <div className="mt-6">
+              <LineChart
+                data={visible}
+                unit="accounts"
+                dateLabel="Week ending"
+                label={`Accounts that signed in with at least one Atmosphere app each week, ${formatDate(visible[0].date)} to ${formatDate(latest.date)}`}
+              />
             </div>
           </div>
         )
@@ -197,138 +242,52 @@ export function NewAppsChart() {
   )
 }
 
-function AppIcon({ app }: { app: AppSummary }) {
-  if (app.icon)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={app.icon} alt="" className="h-10 w-10 rounded-xl" />
+const COMMUNITY_STATS: { name: string; by?: string; href: string; description: string }[] = [
+  {
+    name: "Kuba's Stats",
+    href: 'https://blue.mackuba.eu/stats/',
+    description: 'How decentralized the network is becoming: accounts and activity on PDSes beyond Bluesky.',
+  },
+  {
+    name: "Jaz' Stats",
+    href: 'https://bsky.jazco.dev/stats',
+    description: 'How often people post, like and follow, with history going back to the start of the network.',
+  },
+  {
+    name: 'UFOs',
+    by: 'Microcosm',
+    href: 'https://ufos.microcosm.blue/',
+    description: 'New, popular and trending Lexicons used by apps across the network.',
+  },
+  {
+    name: 'Lexicon Garden',
+    by: 'Nick Gerakines',
+    href: 'https://lexicon.garden/',
+    description: 'New, popular and trending Lexicons used by apps across the network, plus tools to browse and validate them.',
+  },
+]
+
+/** Links to community-run stats sites. Static: doesn't depend on the snapshot. */
+export function CommunityStats() {
   return (
-    <div
-      aria-hidden="true"
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-    >
-      {app.name.slice(0, 2)}
+    <div className="not-prose my-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {COMMUNITY_STATS.map((site) => (
+        <a
+          key={site.href}
+          href={site.href}
+          className="group flex flex-col gap-2 rounded-2xl p-4 ring-1 ring-zinc-900/10 transition hover:bg-zinc-50 dark:ring-white/10 dark:hover:bg-white/5"
+        >
+          <div>
+            <div className="font-semibold text-zinc-900 group-hover:underline dark:text-white">
+              {site.name} <span aria-hidden="true">↗</span>
+            </div>
+            {site.by && <div className="text-xs text-zinc-500 dark:text-zinc-400">by {site.by}</div>}
+          </div>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{site.description}</p>
+          <div className="mt-auto text-xs text-zinc-500 dark:text-zinc-400">{new URL(site.href).host}</div>
+        </a>
+      ))}
     </div>
-  )
-}
-
-function growthLabel(g: number) {
-  return `${g >= 10 ? Math.round(g) : g.toFixed(1)}× in 4 weeks`
-}
-
-function TrendingCard({ app }: { app: TrendingApp }) {
-  return (
-    <a
-      href={app.url}
-      className="group flex flex-col gap-3 rounded-2xl p-4 ring-1 ring-zinc-900/10 transition hover:bg-zinc-50 dark:ring-white/10 dark:hover:bg-white/5"
-    >
-      <div className="flex items-center gap-3">
-        <AppIcon app={app} />
-        <div className="min-w-0">
-          <div className="truncate font-semibold text-zinc-900 group-hover:underline dark:text-white">{app.name}</div>
-          <div className="text-xs text-zinc-500 dark:text-zinc-400">{app.category}</div>
-        </div>
-      </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{app.description}</p>
-      <div className="mt-auto flex items-end justify-between gap-2">
-        <div className="text-xs text-zinc-500 dark:text-zinc-400">
-          <div className="font-medium text-emerald-700 dark:text-emerald-400">↑ {growthLabel(app.growth)}</div>
-          <div>{app.weeklyAccounts} weekly accounts</div>
-        </div>
-        <Sparkline values={app.trend} />
-      </div>
-    </a>
-  )
-}
-
-export function TrendingApps() {
-  return (
-    <WithSnapshot>
-      {(s) => (
-        <div className="not-prose my-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {s.trending.map((app) => (
-            <TrendingCard key={app.id} app={app} />
-          ))}
-        </div>
-      )}
-    </WithSnapshot>
-  )
-}
-
-export function NewThisMonth() {
-  return (
-    <WithSnapshot>
-      {(s) => (
-        <ul className="not-prose my-6 divide-y divide-zinc-900/5 rounded-2xl ring-1 ring-zinc-900/10 dark:divide-white/5 dark:ring-white/10">
-          {s.newApps.map((app) => (
-            <li key={app.id}>
-              <a href={app.url} className="flex items-center gap-3 p-4 transition hover:bg-zinc-50 dark:hover:bg-white/5">
-                <AppIcon app={app} />
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-zinc-900 dark:text-white">{app.name}</div>
-                  <div className="truncate text-sm text-zinc-600 dark:text-zinc-400">{app.description}</div>
-                </div>
-                <div className="hidden text-right text-xs text-zinc-500 sm:block dark:text-zinc-400">
-                  <div>{app.category}</div>
-                  <div>since {formatDate(app.firstSeen, { year: undefined })}</div>
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </WithSnapshot>
-  )
-}
-
-export function NetworkStats() {
-  return (
-    <WithSnapshot>
-      {(s) => (
-        <div className="not-prose my-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatTile label="PDS hosts" series={s.network.pdsHosts} />
-            <StatTile label="Accounts on independent PDSes" series={s.network.independentAccounts} />
-            <StatTile label="Accounts publishing Lexicons" series={s.network.lexiconPublishers} />
-          </div>
-          <div className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">Accounts on independent PDSes</div>
-          <div className="mt-2">
-            <LineChart
-              data={lastN(s.network.independentAccounts, 52)}
-              unit="accounts"
-              dateLabel="Week ending"
-              label="Accounts hosted on PDSes not operated by Bluesky, weekly, over the last year"
-            />
-          </div>
-        </div>
-      )}
-    </WithSnapshot>
-  )
-}
-
-export function PublishingStats() {
-  return (
-    <WithSnapshot>
-      {(s) => (
-        <div className="not-prose my-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <StatTile label="Standard.site documents" series={s.publishing.documents} />
-            <StatTile
-              label="Weekly clickthroughs to articles"
-              series={s.publishing.clickthroughs}
-              note="From link previews in the Bluesky app"
-            />
-          </div>
-          <div className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">Weekly clickthroughs to articles</div>
-          <div className="mt-2">
-            <ColumnChart
-              data={lastN(s.publishing.clickthroughs, 52)}
-              unit="clickthroughs"
-              label="Weekly clickthroughs from the Bluesky app to Standard.site articles, over the last year"
-            />
-          </div>
-        </div>
-      )}
-    </WithSnapshot>
   )
 }
 
