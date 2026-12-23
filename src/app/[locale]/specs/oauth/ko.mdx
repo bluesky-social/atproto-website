@@ -40,11 +40,11 @@ OAuth 2.0은 전통적으로 권한 부여(`authz`) 시스템이지 인증(`auth
 
 이 섹션에서는 인증 서버가 강제하는 OAuth 클라이언트에 대한 요구사항을 설명합니다.
 
-OAuth 클라이언트 소프트웨어는 전 세계적으로 유일한 `client_id`로 식별됩니다. 동일한 소프트웨어의 다른 변형(예: 브라우저 앱과 Android(모바일 OS) 버전)은 서로 다른 `client_id` 값을 가질 수 있습니다. [`draft-parecki-oauth-client-id-metadata-document`](https://datatracker.ietf.org/doc/draft-parecki-oauth-client-id-metadata-document) 명세 초안에 따라, `client_id`는 클라이언트 메타데이터 JSON 문서를 가져올 수 있는 완전한 웹 URL이어야 합니다. 예를 들어, `https://app.example.com/client-metadata.json`과 같이 사용합니다. 추가 설명은 아래를 참조하세요:
+OAuth 클라이언트 소프트웨어는 전 세계적으로 유일한 `client_id`로 식별됩니다. 동일한 소프트웨어의 다른 변형(예: 브라우저 앱과 Android(모바일 OS) 버전)은 서로 다른 `client_id` 값을 가질 수 있습니다. [`draft-parecki-oauth-client-id-metadata-document`](https://datatracker.ietf.org/doc/draft-parecki-oauth-client-id-metadata-document) 명세 초안에 따라, `client_id`는 클라이언트 메타데이터 JSON 문서를 가져올 수 있는 완전한 웹 URL이어야 합니다. 예를 들어, `https://app.example.com/oauth-client-metadata.json`과 같이 사용합니다. 추가 설명은 아래를 참조하세요:
 
 - URL은 W3C URL 명세를 따르는 올바른 형식이어야 합니다.
 - 스킴은 반드시 `https://`여야 하며, 포트 번호가 포함되어서는 안 됩니다. 단, 개발 환경에서는 `http://localhost`에 대한 특별한 예외가 있으니 아래 세부사항을 참고하세요.
-- 경로에 반드시 `client-metadata.json`이 포함될 필요는 없으나, 포함하는 것이 관례입니다.
+- 경로에 반드시 `oauth-client-metadata.json`이 포함될 필요는 없으나, 포함하는 것이 관례입니다.
 
 atproto OAuth 프로파일과 다른 형태의 OAuth를 모두 지원하는 인증 서버는 `client_id` 값 충돌을 방지해야 합니다. 예를 들어, 자동 등록되지 않은 클라이언트의 `client_id` 값은 절대로 `https://` 또는 `http://` 접두어를 가져서는 안 됩니다.
 
@@ -214,7 +214,7 @@ atproto OAuth 프로파일에 해당하는 인증 요청과 관련된 주요 필
 
 로컬호스트 개발 워크플로를 위해, "로컬호스트 클라이언트 개발" 섹션에 설명된 규칙에 따라 `http://127.0.0.1` 또는 `http://[::1]` URL 사용에 대한 예외가 존재합니다. 이 클라이언트는 웹 URL을 사용하나, 생성된 클라이언트 메타데이터에서 `application_type`은 `native`로 설정됩니다.
 
-네이티브 클라이언트의 경우, `redirect_uri`는 운영체제에서 앱으로 사용자를 리디렉션할 수 있도록 커스텀 URI 스킴을 사용할 수 있습니다. 커스텀 스킴은 리버스 도메인 순서를 사용하여 `client_id`의 호스트명과 일치해야 합니다. 스킴은 콜론(`:`) 뒤에 단일 슬래시(`/`)와 URI 경로 구성 요소가 따라와야 합니다. 예를 들어, `client_id`가 [`https://app.example.com/client-metadata.json`](https://app.example.com/client-metadata.json)인 앱은 `com.example.app:/callback`과 같은 `redirect_uri`를 가질 수 있습니다.
+네이티브 클라이언트의 경우, `redirect_uri`는 운영체제에서 앱으로 사용자를 리디렉션할 수 있도록 커스텀 URI 스킴을 사용할 수 있습니다. 커스텀 스킴은 리버스 도메인 순서를 사용하여 `client_id`의 호스트명과 일치해야 합니다. 스킴은 콜론(`:`) 뒤에 단일 슬래시(`/`)와 URI 경로 구성 요소가 따라와야 합니다. 예를 들어, `client_id`가 [`https://app.example.com/oauth-client-metadata.json`](https://app.example.com/oauth-client-metadata.json)인 앱은 `com.example.app:/callback`과 같은 `redirect_uri`를 가질 수 있습니다.
 
 네이티브 클라이언트는 HTTPS URL을 사용할 수도 있으며, 이 경우 URL의 출처(origin)는 `client_id`와 동일해야 합니다. (예: Apple Universal Links)
 
