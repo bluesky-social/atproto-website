@@ -1,0 +1,68 @@
+export const header = {
+  standardSiteUri: 'at://did:plc:ewvi7nxzyoun6zhxrhs64oiz/site.standard.document/3n5eg5o6wx627',
+  title: 'AT Protocol Roadmapping (Spring 2027)',
+  description: 'The AT Protocol grew enormously in 2026, including the addition of atproto spaces for managing permissioned data. In 2027, the focus will return to making the protocol stable to develop with.',
+  date: 'December 23, 2026',
+  author: 'Bryan Newbold',
+  tags: ['news'],
+}
+
+The days are short and trees are dusted with snow here. But the solstice has passed, days will get longer, and before you know it early buds will be blossoming.
+
+It has been a big year for the protocol\! The IETF [working group](https://datatracker.ietf.org/group/atp/about/) was formed and its first formal meetings. Spaces went from [ideation](https://dholms.leaflet.pub/3n3uosyykp225) to deployed [public beta](https://atproto.com/blog/the-spaces-public-beta-is-now-live), and [Atmosphere Groups](https://atmospheregroups.org/) builds on top. The ecosystem is growing, with new projects cropping up every week and established ones maturing and seeking sustainability.
+
+So what comes next for the protocol? We think that most of the action in coming months will be at the application layer and out in the ecosystem. Work on the core protocol should focus on stability and polish. It is time to catch up on deferred maintenance and shore up the foundations so developers can continue to build with confidence.
+
+The roadmap below covers the first half of 2027, and represents the judgment and priorities of the Protocol Team at Bluesky. We are *certain* that other teams and projects have different perspectives and priorities. And we want to hear them\! Join us in [this thread](https://discourse.atmosphere.community/#XXX) on the community forum.
+
+## Implementation Alignment
+
+There are a growing number of independent implementations and deployed services in the network. This makes it increasingly important to ensure that running code aligns with the written specifications. Sometimes that means changes to code, and sometimes it means tweaks or clarifications to the specification text. And sometimes those changes fall under the IETF working group process.
+
+A big part of this work will be clearing up ambiguities around PDS hosting. There are a number of vestigial features in the reference implementation that client apps still depend on, and these cause compatibility problems with specification-compliant implementations. These include default service proxying behaviors, read-after-write functionality for specific `app.bsky.*` endpoints, and the `app.bsky.*` preferences API. Fully deprecating these will require coordination and client updates throughout the ecosystem.
+
+Which protocol features and XRPC endpoints are PDS implementations expected to implement? What can client apps rely on? A baseline interface needs to be specified first, then test suites (which are [starting](https://github.com/happyproto/pds-test) to [emerge](https://arewespacesyet.org/#pds)) can verify compliance.
+
+There are also some in-progress transitions and deprecations that need to be pushed along. Sync 1.1 [operation inversion](https://github.com/bluesky-social/proposals/tree/main/0006-sync-iteration#commit-validation-mst-operation-inversion) should be strictly enforced by relays, and service proxying [`aud` syntax](https://github.com/bluesky-social/proposals/tree/main/0014-service-auth-revised) should behave consistently. The OAuth `transition` scopes should be gradually phased out.
+
+## Core Protocol Maintenance
+
+There are some planned and previously announced changes to the protocol that need to get implemented and deployed. Most of these have been discussed within the IETF working group and are on track to be in published standards.
+
+One long-planned change which has recently become more urgent is support for [post-quantum cryptographic systems](https://atproto.com/blog/post-quantum-atproto), both in atproto and in the PLC identifier system.
+
+Paths forward have emerged for adding [floating point numbers](https://bnewbold.leaflet.pub/3myzwz2tvgk26) to the data model and updating the `at:` URI syntax to be IETF-compliant, but some details still need to be worked through.
+
+There are some known frictions with firehose cursor which could be addressed by adding a new message type (`#cursor`) and establishing semantics around cursor formatting (eg, making them "time-like"). Extensions to how PDS instances notify relays of new messages (`requestCrawl`) would make decentralized relay operations more reliable, and changes to how relays compute rate-limits would help mitigate automated network abuse.
+
+There is a [long backlog](https://github.com/bluesky-social/atproto-website/issues?q=is%3Aissue+state%3Aopen+label%3Aspecs) of small protocol specification issues, and those need to be reviewed and triaged.
+
+## Account Experience
+
+Login and signup flows, OAuth consent screens, and overall Atmosphere account experience and branding continue to be top priorities for the ecosystem. And some big projects are underway\!
+
+The community-driven [Login with Atmosphere](https://atmosphere.coop/updates/introducing-the-log-in-with-atmosphere-project-circle) design project has been underway throughout the fall and is expected to release recommendations and proposed assets early in 2027\.
+
+Work is also underway to support OAuth in the Bluesky app. This will align the most popular app in the ecosystem with protocol best practices and familiarize millions of casual users with the OAuth consent flow and PDS account management interface.
+
+Lastly, recent progress in the W3C FedCM working group has been very encouraging\! The web standards being developed in that group could provide a smooth browser-facilitated login experience that would be competitive with major legacy platforms.
+
+## Standards and Governance
+
+A lot of governance and standardization initiatives got started in 2026, and will need follow-through in 2027\.
+
+The IETF working group was established and had formal meetings in July (Vienna) and November (San Francisco). The first draft text (covering public repositories and synchronization) has been proposed for adoption by the working group, one of several milestones along the way to publication. The working group's timeline is to draft documents for the `at:` URI syntax, account identifier schemes, and operational best practices in the first half of the year. The formal meetings in 2027 will be March (Kuala Lumpur), July (Berlin), and November (Vancouver).
+
+The [PLC Organization](https://plcred.org/) was formed as a Swiss association, with the aim of taking over operation of the PLC directory in 2027\. Other goals for 2027 include development of transparency logs for the directory, diversified funding, and ongoing technical maintenance and development.
+
+The [Atmosphere Community Coop](https://atmosphere.coop) was also established, and is already a home for the annual AtmosphereConf and the Login with Atmosphere project. Research on governance details is underway, and in 2027 the coop will open membership and hold formal board elections.
+
+## Be Seeing You
+
+Let's close out with some upcoming events\!
+
+FOSDEM is one of the largest free software conferences in the world, run by volunteers and held every year in Brussels at the end of January. Thanks to community organizing, in 2027 there will be a dedicated [AT Protocol dev room](https://fosdem.org/2027/schedule/track/at-protocol/) on the Sunday, with ten confirmed speakers.
+
+AtmosphereConf 2026 in Vancouver was a huge success, and we look forward to the [third annual edition](https://atmosphereconf.org/) in the Netherlands at the end of April and start of May.
+
+We hope to see many of you at these events, other meetups around the world, or around the Atmosphere online in streams, forums, and chats.

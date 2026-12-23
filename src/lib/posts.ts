@@ -9,6 +9,14 @@ export interface BlogPost {
 
 export const posts: BlogPost[] = [
   {
+    slug: 'atproto-roadmap-2027',
+    title: 'AT Protocol Roadmapping (Spring 2027)',
+    description: 'The AT Protocol grew enormously in 2026, including the addition of atproto spaces for managing permissioned data. In 2027, the focus will return to making the protocol stable to develop with.',
+    date: 'December 23, 2026',
+    author: 'Bryan Newbold',
+    tags: ['news'],
+  },
+  {
     slug: 'product-guidelines',
     title: 'Product Guidelines for Building on the Protocol',
     description: 'There’s more to building an app than just specs and conformance tests, Atmospheric apps exist as part of a network. We’ve created an opinionated guide to help your apps be their best.',
