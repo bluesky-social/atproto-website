@@ -140,8 +140,8 @@ Parameters:
 - `spaceType` (string, required, positional): NSID of space type. Wildcard (`*`) is allowed in scope string syntax, and grants access to all space types. Partial wildcards are not supported (eg, can not use `com.example.*`). Wildcards are *not* supported in permissions within a permission set.
 - `authority` (string, optional): space authority, either as a DID or the literal `self` for the current account. Wildcard (`*`) is allowed and grants access to spaces of any authority (including self). If not defined, `self` is granted.
 - `skey` (string, optional): space key to match, which matches `record-key` string syntax. Wildcard (`*`) is allowed, grants access to spaces with any space key, and is the default behavior if the parameter is not defined.
-- `collection` (array of strings, optional): NSIDs of record types. Wildcard (`*`) is allowed and grants access to all record types within spaces. If not defined, the `collections` array on the relevant space type declaration is used.
-- `action` (array of unique strings, optional): defines the set of record operations allowed. Allowed values are `read_self`, `read`, `create`, `update`, `delete`. `read` is a superset of `read_self`. If not defined, all operations are allowed.
+- `collection` (array of strings, optional): NSIDs of record types. Wildcard (`*`) is allowed and matches all record types within spaces. If not defined, the `collections` array on the relevant space type declaration is used. This parameter only limits record writes (`create`, `update`, `delete`): the `read` and `read_self` actions ignore it and cover records of every type.
+- `action` (array of unique strings, optional): defines the set of record operations allowed. Allowed values are `read_self`, `read`, `create`, `update`, `delete`. `read_self` covers only the account's own repo in a space. `read` is a superset of `read_self`, and also allows requesting a delegation token to read other repos in the space, subject to the space authority's access policy. If not defined, all operations are allowed.
 - `manage` (array of unique strings, optional): defines the set of space management operations granted. Allowed values are `create`, `update`, `delete`. If not defined, no operations are granted.
 
 When `space` permissions are included in permission sets, the `spaceType` must fall under allowed NSID hierarchy rules, but `collection` may include record types of any NSID.
@@ -156,6 +156,17 @@ space:com.example.bookmarks
   "type": "permission",
   "resource": "space",
   "spaceType": "com.example.bookmarks"
+}
+
+# read-only access to the account's own repo in forum spaces of any authority. Covers all record types, even if `collection` is added
+space:com.example.forum?authority=*&action=read_self
+
+{
+  "type": "permission",
+  "resource": "space",
+  "spaceType": "com.example.forum",
+  "authority": "*",
+  "action": ["read_self"]
 }
 
 # administer forum spaces (update and delete the spaces), with full read/write access to records in the space
